@@ -33,7 +33,7 @@ Como solicitante, quiero registrar una solicitud de soporte para saber que se re
 - [x] Definir [arquitectura, modelo entidad-relación, casos de uso y clases en draw.io](sprint-1/diagramas-help-desk.drawio).
 - [x] Definir la sugerencia de categoría, la confirmación humana y la selección manual ante fallos en el SRS.
 - [x] Generar y revisar visualmente el flujo prioritario HU-01 en [Stitch](evidencia-hu-01.md#google-stitch).
-- [x] Consolidar requisitos, historias, casos de uso, diagramas y pruebas en el [expediente técnico en Word](sprint-1/expediente-tecnico-sprint-1.docx).
+- [x] Consolidar requisitos, historias, casos de uso, diagramas y pruebas en el [expediente técnico en Word](sprint-1/expediente-tecnico-sprint-1.docx) y entregar [los tres documentos por tema](../Entregables/Sprint-1/) en la carpeta del proyecto.
 - [x] Verificar HU-01 contra la aplicación React, Express y PostgreSQL. [Evidencia](evidencia-hu-01.md#verificación-del-flujo-en-la-aplicación-local)
 
 **Cierre técnico documentado.** La [ficha v0.3](contexto.md) incorpora el backlog y el expediente. Stitch conserva la revisión visual. Su vista previa independiente devolvió HTTP 502 en la repetición, de modo que la prueba interactiva se documenta con la aplicación local. El canal actual y las necesidades de usuarios reales siguen sujetos a validación de campo.

@@ -9,9 +9,20 @@ Proyecto de formación de Camilo Andrés Tamayo Durán. El MVP se planifica en c
 | 3 | Interfaz responsive en React, validaciones e integración | Aplicación integrada con pruebas de los flujos principales |
 | 4 | Pruebas funcionales, de integración y de usabilidad, correcciones y despliegue | MVP desplegado, documentación, historial de GitHub, bitácora de IA y sustentación |
 
-## Documentación del proyecto
+## Entregables del Sprint 1 en Word
 
-- [SRS](docs/srs.md), [42 historias y casos de uso](docs/backlog.md), [expediente Word](docs/sprint-1/expediente-tecnico-sprint-1.docx) y [diagramas editables en draw.io](docs/sprint-1/diagramas-help-desk.drawio).
+Abre `Entregables/Sprint-1` en el explorador de Antigravity. Cada documento incluye su propia portada.
+
+- [01 · Especificación de requisitos (SRS)](Entregables/Sprint-1/01-SRS.docx)
+- [02 · Product Backlog con 42 historias y 42 casos de uso](Entregables/Sprint-1/02-Backlog-y-casos-de-uso.docx)
+- [03 · Diseño técnico, diagramas y evidencia del prototipo](Entregables/Sprint-1/03-Diseno-y-evidencias.docx)
+- [Diagramas editables en draw.io](docs/sprint-1/diagramas-help-desk.drawio) y [expediente Word consolidado](docs/sprint-1/expediente-tecnico-sprint-1.docx).
+
+## Referencias técnicas
+
+El explorador de Antigravity oculta los Markdown de `docs/`. Puedes abrir estas referencias desde el índice o por su ruta.
+
+- [SRS](docs/srs.md), [backlog](docs/backlog.md) y [arquitectura](docs/arquitectura.md).
 - [Sprint 1](docs/sprint-1.md), [Sprint 2](docs/sprint-2.md), [Sprint 3](docs/sprint-3.md) y [Sprint 4](docs/sprint-4.md).
 - [Ficha de contexto](docs/contexto.md) y [seguimiento de herramientas y evidencias](docs/herramientas.md). La ficha vincula Antigravity, ChatGPT, AI Studio, Stitch y Postman con el backlog.
 - [AGENTS.md](AGENTS.md) contiene las instrucciones persistentes del proyecto para el agente del IDE.
