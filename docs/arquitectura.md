@@ -17,7 +17,7 @@ flowchart LR
 erDiagram
     USUARIOS ||--o{ SESIONES : autentica
     USUARIOS ||--o{ TICKETS : solicita
-    USUARIOS o|--o{ TICKETS : atiende
+    USUARIOS |o..o{ TICKETS : atiende
     TICKETS ||--o{ EVENTOS_TICKET : registra
     USUARIOS ||--o{ EVENTOS_TICKET : ejecuta
     USUARIOS {

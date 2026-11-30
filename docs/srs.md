@@ -4,7 +4,7 @@ Versión v0.2 · Base de implementación del MVP · Validación con una persona 
 
 ## Problema y alcance
 
-El equipo parte de la hipótesis de que las solicitudes llegan por varios canales y cuesta identificar las pendientes, quién las atiende y cómo se resolvieron. El MVP centraliza el registro, el seguimiento y los cambios de estado. Sexo, documentos de identidad y otros datos personales ajenos al soporte quedan fuera del formulario. Durante la formación se utilizarán cuentas y tickets ficticios. Adjuntos, notificaciones, autoservicio de cuentas y gestión multiequipo quedan fuera del MVP.
+El equipo parte de la hipótesis de que las solicitudes llegan por varios canales y cuesta identificar las pendientes, quién las atiende y cómo se resolvieron. El MVP centraliza el registro, el seguimiento y los cambios de estado. Durante la formación se utilizarán cuentas y tickets ficticios. Adjuntos, notificaciones, autoservicio de cuentas y gestión multiequipo quedan fuera del MVP.
 
 | Rol | Permisos |
 | --- | --- |
