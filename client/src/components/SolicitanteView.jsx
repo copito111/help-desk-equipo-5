@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../api.js';
 import { StatusBadge, CategoryBadge } from './Badge.jsx';
 
@@ -12,6 +12,9 @@ export function SolicitanteView() {
   const [generalError, setGeneralError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdTicket, setCreatedTicket] = useState(null);
+  const asuntoInput = useRef(null);
+  const descripcionInput = useRef(null);
+  const confirmacion = useRef(null);
 
   // Estado para Mis Solicitudes (HU-03, HU-04)
   const [tickets, setTickets] = useState([]);
@@ -48,6 +51,18 @@ export function SolicitanteView() {
       loadTickets();
     }
   }, [activeTab, filtroEstado]);
+
+  useEffect(() => {
+    if (isSubmitting) return;
+
+    if (createdTicket) {
+      confirmacion.current?.focus();
+    } else if (fieldErrors.asunto) {
+      asuntoInput.current?.focus();
+    } else if (fieldErrors.descripcion) {
+      descripcionInput.current?.focus();
+    }
+  }, [createdTicket, fieldErrors, isSubmitting]);
 
   // Manejar envío de nueva solicitud (HU-01)
   const handleCreateSubmit = async (e) => {
@@ -212,7 +227,13 @@ export function SolicitanteView() {
           </p>
 
           {createdTicket && (
-            <div className="alert alert-success" role="status" style={{ flexDirection: 'column' }}>
+            <div
+              ref={confirmacion}
+              className="alert alert-success"
+              role="status"
+              tabIndex={-1}
+              style={{ flexDirection: 'column' }}
+            >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 600 }}>
                 <span>✅ Solicitud registrada exitosamente</span>
               </div>
@@ -234,7 +255,10 @@ export function SolicitanteView() {
                 <button
                   type="button"
                   className="btn-secondary btn-sm"
-                  onClick={() => setCreatedTicket(null)}
+                  onClick={() => {
+                    setCreatedTicket(null);
+                    asuntoInput.current?.focus();
+                  }}
                 >
                   Crear otra solicitud
                 </button>
@@ -255,6 +279,7 @@ export function SolicitanteView() {
               </label>
               <input
                 id="ticket-asunto"
+                ref={asuntoInput}
                 type="text"
                 className={`form-input ${fieldErrors.asunto ? 'is-invalid' : ''}`}
                 value={asunto}
@@ -283,6 +308,7 @@ export function SolicitanteView() {
               </label>
               <textarea
                 id="ticket-desc"
+                ref={descripcionInput}
                 rows={5}
                 className={`form-textarea ${fieldErrors.descripcion ? 'is-invalid' : ''}`}
                 value={descripcion}

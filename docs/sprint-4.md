@@ -15,6 +15,7 @@
 | --- | --- |
 | Construcción del MVP y pruebas automatizadas | `npm run build` completó el cliente. `npm test` pasó 35 pruebas de API e integración con PostgreSQL. |
 | Postman y navegación | Newman pasó 40 aserciones en 23 solicitudes. En el navegador se verificó el ticket `HD-0005` desde la validación del formulario hasta su resolución y se revisó la vista a 390 px. [Recorrido](sprint-3.md#6-recorrido-verificado-en-el-navegador) |
+| Teclado · RNF-03, HU-07, HU-08 y HU-11 | En `127.0.0.1:3100`, `Tab` y `Enter` permitieron iniciar sesión como solicitante y registrar una solicitud ficticia. En la primera prueba el foco volvía a la página al registrar `HD-0008`. Tras la corrección se repitió el recorrido. Con ambos campos vacíos el foco pasó a Asunto. Al omitir solo la descripción, se conservó el asunto y el foco pasó a Descripción. La confirmación de `HD-0009` recibió el foco y mostró el estado Abierto. `Tab` llegó a Ver seguimiento y Crear otra solicitud devolvió el foco a Asunto. La compilación y las 35 pruebas automatizadas volvieron a pasar. |
 | Arranque en modo producción | En una instancia local temporal, `/` y el ingreso respondieron `200`, PostgreSQL reportó salud `ok` y la cookie tuvo las marcas `Secure`, `HttpOnly` y `SameSite=Lax`. |
 | Despliegue y sustentación | [Guía de despliegue](despliegue.md) y [guion para la demostración y el cambio en vivo](sustentacion.md). |
 
