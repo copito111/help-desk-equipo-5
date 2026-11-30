@@ -91,6 +91,20 @@ describe('Backend Sprint 2 - Help Desk con IA', () => {
       assert.ok(data.timestamp);
     });
 
+    it('Sirve el frontend compilado (dist/index.html) en la raíz para compartir mismo origen en producción', async () => {
+      const res = await fetch(`${baseUrl}/`);
+      assert.equal(res.status, 200);
+      const text = await res.text();
+      assert.match(text, /<div id="root">/i);
+    });
+
+    it('Preserva errores JSON 404 para rutas bajo /api no existentes', async () => {
+      const res = await fetch(`${baseUrl}/api/ruta-inexistente-test`);
+      assert.equal(res.status, 404);
+      const data = await res.json();
+      assert.match(data.mensaje, /Ruta de API no encontrada/);
+    });
+
     it('Rechaza mutación (POST) desde un origen de navegador no autorizado (403)', async () => {
       const res = await fetch(`${baseUrl}/api/auth/login`, {
         method: 'POST',

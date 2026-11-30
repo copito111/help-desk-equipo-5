@@ -9,11 +9,26 @@ Proyecto de formación de Camilo Andrés Tamayo Durán. El MVP se planifica en c
 | 3 | Interfaz responsive en React, validaciones e integración | Aplicación integrada con pruebas de los flujos principales |
 | 4 | Pruebas funcionales, de integración y de usabilidad, correcciones y despliegue | MVP desplegado, documentación, historial de GitHub, bitácora de IA y sustentación |
 
-## Trabajo actual
+## Documentación del proyecto
 
-- [Inicio del Sprint 1](docs/sprint-1.md) contiene el borrador del problema, la primera historia y sus criterios de aceptación.
-- [Ficha de contexto](docs/contexto.md) contiene el bloque que se comparte entre Antigravity, ChatGPT, AI Studio y Stitch. El número de versión cambia cuando se actualizan las decisiones del equipo.
+- [SRS](docs/srs.md), [42 historias y casos de uso](docs/backlog.md), [expediente Word](docs/sprint-1/expediente-tecnico-sprint-1.docx) y [diagramas editables en draw.io](docs/sprint-1/diagramas-help-desk.drawio).
+- [Sprint 1](docs/sprint-1.md), [Sprint 2](docs/sprint-2.md), [Sprint 3](docs/sprint-3.md) y [Sprint 4](docs/sprint-4.md).
+- [Ficha de contexto](docs/contexto.md) y [seguimiento de herramientas y evidencias](docs/herramientas.md). La ficha vincula Antigravity, ChatGPT, AI Studio, Stitch y Postman con el backlog.
 - [AGENTS.md](AGENTS.md) contiene las instrucciones persistentes del proyecto para el agente del IDE.
+
+## Ejecutar la aplicación integrada
+
+Prepara una base PostgreSQL propia y copia `.env.example` a `.env` en un checkout nuevo. Configura `DATABASE_URL` con la conexión local. En desarrollo, el sembrado de cuentas ficticias requiere `ALLOW_DEV_SEED=true`.
+
+```sh
+npm ci
+npm run db:migrate
+npm run db:seed
+npm run build
+npm start
+```
+
+Abre la URL del proceso local. La configuración de ejemplo utiliza `http://127.0.0.1:3000`. Consulta la [guía de despliegue](docs/despliegue.md) y el [guion de sustentación](docs/sustentacion.md).
 
 ## Flujo de ramas
 
