@@ -50,3 +50,9 @@ Diseña las pantallas o variantes necesarias para recorrer el flujo en escritori
 
 Las decisiones sobre el acceso sin sesión, la consulta posterior del ticket y la función de IA siguen pendientes. Mantén el prototipo centrado en el registro y su confirmación. Referencias: docs/contexto.md, docs/sprint-1.md y criterios CA-01 a CA-03 del repositorio.
 ```
+
+### Ajuste después de revisar el lienzo
+
+```text
+Ajusta únicamente las dos pantallas iniciales «HU-01 · Nueva solicitud de soporte» en escritorio y móvil. En el lienzo se ven al mismo tiempo los avisos de error y de éxito antes de enviar. La pantalla inicial debe mostrar los campos Asunto y Descripción y el botón Enviar solicitud, con ambos campos vacíos y sin banners de error ni de confirmación visibles. Conserva las seis pantallas existentes de CA-01, CA-02 y CA-03 como variantes separadas y reutiliza el diseño existente. Si el lienzo admite interacciones, conecta la salida válida con la confirmación CA-01 y la validación con la variante CA-02. Usa las conexiones nativas de Stitch si están disponibles y conserva CA-03 como recorrido alterno de la cuenta sin permiso. Mantén el alcance en HU-01 y la ficha v0.1.
+```
