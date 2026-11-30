@@ -1,0 +1,126 @@
+# Arquitectura y modelos · Sprint 1
+
+React consume una API REST en Node.js con Express. La API valida entradas, aplica permisos y ejecuta consultas parametrizadas en PostgreSQL. El navegador recibe una cookie de sesión de mismo origen. La sugerencia de categoría se solicita al servidor desde el detalle del agente y el resultado vuelve al formulario para revisión humana. En producción, Express sirve los recursos compilados de React para conservar el mismo origen.
+
+```mermaid
+flowchart LR
+    U[Solicitante o agente] --> W[Interfaz React]
+    W -->|JSON y cookie de sesión| A[API REST Node.js]
+    A -->|Consultas y transacciones| P[(PostgreSQL)]
+    A -->|Sugerencia optativa| G[Proveedor de categorías]
+    G -->|Categoría sugerida| A
+```
+
+## Modelo entidad-relación
+
+```mermaid
+erDiagram
+    USUARIOS ||--o{ SESIONES : autentica
+    USUARIOS ||--o{ TICKETS : solicita
+    USUARIOS |o..o{ TICKETS : atiende
+    TICKETS ||--o{ EVENTOS_TICKET : registra
+    USUARIOS ||--o{ EVENTOS_TICKET : ejecuta
+    USUARIOS {
+        integer id PK
+        text nombre
+        text email UK
+        text password_hash
+        text rol
+    }
+    SESIONES {
+        text token_hash PK
+        integer usuario_id FK
+        timestamptz expira_en
+    }
+    TICKETS {
+        integer id PK
+        integer solicitante_id FK
+        integer agente_id FK
+        text asunto
+        text descripcion
+        text estado
+        text categoria
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    EVENTOS_TICKET {
+        integer id PK
+        integer ticket_id FK
+        integer actor_id FK
+        text accion
+        text detalle
+        timestamptz creado_en
+    }
+```
+
+El identificador público del ticket se deriva del ID con el prefijo `HD-`. Su unicidad depende de la clave primaria. `agente_id` y `categoria` pueden quedar vacíos mientras el ticket esté abierto. La cancelación conserva el historial.
+
+## Casos de uso
+
+```mermaid
+flowchart LR
+    S((Solicitante))
+    A((Agente de soporte))
+    subgraph HD[Help Desk con IA]
+      U2([HU-02 Iniciar y cerrar sesión])
+      U1([HU-01 Registrar solicitud])
+      U3([HU-03 Consultar tickets e historial])
+      U4([HU-04 Editar o cancelar solicitud propia])
+      U5([HU-05 Tomar o resolver ticket])
+      U6([HU-06 Sugerir y confirmar categoría])
+    end
+    S --- U2 & U1 & U3 & U4
+    A --- U2 & U3 & U5 & U6
+```
+
+## Diagrama de clases del dominio
+
+```mermaid
+classDiagram
+    class Usuario {
+      +id
+      +nombre
+      +email
+      +rol
+    }
+    class Sesion {
+      +tokenHash
+      +expiraEn
+    }
+    class Ticket {
+      +id
+      +numero
+      +asunto
+      +descripcion
+      +estado
+      +categoria
+    }
+    class EventoTicket {
+      +accion
+      +detalle
+      +creadoEn
+    }
+    class ServicioCategoria {
+      +sugerir(asunto, descripcion)
+    }
+    Usuario "1" --> "0..*" Sesion : inicia
+    Usuario "1" --> "0..*" Ticket : solicita
+    Usuario "0..1" --> "0..*" Ticket : atiende
+    Usuario "1" --> "0..*" EventoTicket : ejecuta
+    Ticket "1" *-- "1..*" EventoTicket : conserva
+    ServicioCategoria ..> Ticket : propone categoría
+```
+
+El diagrama representa responsabilidades del dominio. La implementación puede representarlas con datos y funciones de JavaScript.
+
+## Estados
+
+```mermaid
+stateDiagram-v2
+    [*] --> Abierto: Solicitante registra
+    Abierto --> En_atencion: Agente toma el ticket
+    Abierto --> Cancelado: Solicitante cancela
+    En_atencion --> Resuelto: Agente asignado resuelve
+    Cancelado --> [*]
+    Resuelto --> [*]
+```

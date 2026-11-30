@@ -28,12 +28,14 @@ Como solicitante, quiero registrar una solicitud de soporte para saber que se re
 
 ## Cierre del Sprint 1
 
-- [ ] Validar el problema, los usuarios y el alcance del MVP.
-- [ ] Completar y revisar el SRS con requisitos funcionales y no funcionales.
-- [ ] Priorizar historias en el Product Backlog y revisar sus criterios de aceptación.
-- [ ] Definir arquitectura, modelo entidad-relación y diagramas de casos de uso y de clases.
-- [ ] Elegir la función de IA, la intervención humana y el comportamiento ante fallos.
-- [ ] Prototipar y revisar los flujos prioritarios en Stitch o Figma.
+- [x] Redactar el [SRS](srs.md) con hipótesis del problema, roles, alcance y requisitos funcionales y no funcionales.
+- [x] Priorizar historias y criterios en el [Product Backlog](backlog.md).
+- [x] Definir [arquitectura, modelo entidad-relación, casos de uso y clases](arquitectura.md).
+- [x] Definir la sugerencia de categoría, la confirmación humana y la selección manual ante fallos en el SRS.
+- [x] Generar y revisar visualmente el flujo prioritario HU-01 en [Stitch](evidencia-hu-01.md#google-stitch).
+- [ ] Validar problema, usuarios y alcance con una persona del proceso y completar el recorrido interactivo del prototipo.
+
+La [ficha v0.2](contexto.md) y el [SRS](srs.md) son la base para implementar en el Sprint 2. Conservamos HU-01 y su evidencia v0.1 para registrar las revisiones que llevaron a esas decisiones.
 
 ## Bitácora de IA
 
@@ -41,3 +43,5 @@ Como solicitante, quiero registrar una solicitud de soporte para saber que se re
 | --- | --- | --- |
 | Codex · arranque del Sprint 1 · ficha v0.1 · HU-01 | Borrador del problema, RF-01, criterios CA-01 a CA-03 y base del proyecto para Antigravity. | Validación del problema y aprobación de criterios pendientes por parte del Equipo 5. |
 | Antigravity IDE · revisión de HU-01 · ficha v0.1 · [prompt](../README.md#primer-mensaje-para-el-agente-de-antigravity) | Se precisó el resultado de HU-01, la validación de texto y el aviso de falta de permiso. | Codex revisó los hallazgos y ajustó el borrador. La aprobación del Equipo 5 y las pruebas del prototipo siguen pendientes. |
+| Google AI Studio · revisión de HU-01 · ficha v0.1 · [prompt](prompts-hu-01.md#primer-mensaje-para-ai-studio) | Tres hallazgos sobre permisos, resultados observables y alcance por validar. | Codex contrastó la respuesta con HU-01 y registró las propuestas en la [evidencia de HU-01](evidencia-hu-01.md#google-ai-studio). |
+| Google Stitch · prototipo de HU-01 · ficha v0.1 · [prompt](prompts-hu-01.md#google-stitch--prototipo-web) | Ocho vistas para escritorio y móvil vinculadas con CA-01, CA-02 y CA-03. | La [evidencia de Stitch](evidencia-hu-01.md#google-stitch) registra las pantallas observadas y las verificaciones pendientes. |
