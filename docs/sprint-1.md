@@ -33,10 +33,11 @@ Como solicitante, quiero registrar una solicitud de soporte para saber que se re
 - [x] Definir [arquitectura, modelo entidad-relación, casos de uso y clases en draw.io](sprint-1/diagramas-help-desk.drawio).
 - [x] Definir la sugerencia de categoría, la confirmación humana y la selección manual ante fallos en el SRS.
 - [x] Generar y revisar visualmente el flujo prioritario HU-01 en [Stitch](evidencia-hu-01.md#google-stitch).
-- [x] Consolidar requisitos, historias, casos de uso, diagramas y pruebas en el [expediente técnico en Word](sprint-1/expediente-tecnico-sprint-1.docx) y entregar [los tres documentos por tema](../Entregables/Sprint-1/) en la carpeta del proyecto.
+- [x] Entregar en Word el [SRS ampliado](../Entregables/Sprint-1/01-SRS.docx), los [42 casos con una imagen por caso](../Entregables/Sprint-1/02-Backlog-y-casos-de-uso.docx) y el [diseño con matriz de evidencias](../Entregables/Sprint-1/03-Diseno-y-evidencias.docx).
+- [x] Entregar [42 diagramas individuales y editables](../Entregables/Sprint-1/04-Casos-de-uso-CU-01-a-CU-42.drawio) de CU-01 a CU-42.
 - [x] Verificar HU-01 contra la aplicación React, Express y PostgreSQL. [Evidencia](evidencia-hu-01.md#verificación-del-flujo-en-la-aplicación-local)
 
-**Cierre técnico documentado.** La [ficha v0.3](contexto.md) incorpora el backlog y el expediente. Stitch conserva la revisión visual. Su vista previa independiente devolvió HTTP 502 en la repetición, de modo que la prueba interactiva se documenta con la aplicación local. El canal actual y las necesidades de usuarios reales siguen sujetos a validación de campo.
+**Cierre técnico documentado.** La [ficha v0.4](contexto.md) conserva las seis familias funcionales y añade 42 requisitos detallados, 12 no funcionales y el rastreo individual de historias y casos. Stitch conserva la revisión visual. Su vista previa independiente devolvió HTTP 502 en la repetición, de modo que la prueba interactiva se documenta con la aplicación local. El canal actual y las necesidades de usuarios reales siguen sujetos a validación de campo.
 
 ## Bitácora de IA
 
