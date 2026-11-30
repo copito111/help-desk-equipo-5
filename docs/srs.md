@@ -1,6 +1,6 @@
 # SRS · Help Desk con IA · Equipo 5
 
-Versión v0.2 · Base de implementación del MVP · Validación con una persona del proceso pendiente.
+Versión v0.3 · Línea base técnica del Sprint 1 · Validación de campo pendiente.
 
 ## Problema y alcance
 
@@ -36,4 +36,4 @@ El equipo parte de la hipótesis de que las solicitudes llegan por varios canale
 
 Se adoptan dos roles, una cola de atención y cuatro estados para construir el MVP de formación. La aplicación se usa con datos ficticios y cuentas provisionadas. La sugerencia de IA será optativa y el agente conserva la decisión. El equipo debe validar el canal actual de soporte, los perfiles reales, los campos y la política de datos antes de usar información de una organización.
 
-La matriz requisito → historia → prueba está en el [Product Backlog](backlog.md). El modelo y los diagramas están en [Arquitectura](arquitectura.md).
+El [Product Backlog](backlog.md) contiene 42 historias y 42 casos de uso trazados a los requisitos. La [arquitectura de referencia](arquitectura.md), los [diagramas editables de draw.io](sprint-1/diagramas-help-desk.drawio) y el [expediente técnico en Word](sprint-1/expediente-tecnico-sprint-1.docx) completan la línea base.
