@@ -29,13 +29,14 @@ Como solicitante, quiero registrar una solicitud de soporte para saber que se re
 ## Cierre del Sprint 1
 
 - [x] Redactar el [SRS](srs.md) con hipótesis del problema, roles, alcance y requisitos funcionales y no funcionales.
-- [x] Priorizar historias y criterios en el [Product Backlog](backlog.md).
-- [x] Definir [arquitectura, modelo entidad-relación, casos de uso y clases](arquitectura.md).
+- [x] Documentar [42 historias y sus 42 casos de uso](backlog.md), con condiciones, criterios y alternativas.
+- [x] Definir [arquitectura, modelo entidad-relación, casos de uso y clases en draw.io](sprint-1/diagramas-help-desk.drawio).
 - [x] Definir la sugerencia de categoría, la confirmación humana y la selección manual ante fallos en el SRS.
 - [x] Generar y revisar visualmente el flujo prioritario HU-01 en [Stitch](evidencia-hu-01.md#google-stitch).
-- [ ] Validar problema, usuarios y alcance con una persona del proceso y completar el recorrido interactivo del prototipo.
+- [x] Consolidar requisitos, historias, casos de uso, diagramas y pruebas en el [expediente técnico en Word](sprint-1/expediente-tecnico-sprint-1.docx).
+- [x] Verificar HU-01 contra la aplicación React, Express y PostgreSQL. [Evidencia](evidencia-hu-01.md#verificación-del-flujo-en-la-aplicación-local)
 
-La [ficha v0.2](contexto.md) y el [SRS](srs.md) son la base para implementar en el Sprint 2. Conservamos HU-01 y su evidencia v0.1 para registrar las revisiones que llevaron a esas decisiones.
+**Cierre técnico documentado.** La [ficha v0.3](contexto.md) incorpora el backlog y el expediente. Stitch conserva la revisión visual. Su vista previa independiente devolvió HTTP 502 en la repetición, de modo que la prueba interactiva se documenta con la aplicación local. El canal actual y las necesidades de usuarios reales siguen sujetos a validación de campo.
 
 ## Bitácora de IA
 

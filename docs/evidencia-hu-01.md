@@ -27,4 +27,10 @@ Se generó un sistema visual y ocho vistas en el proyecto del Equipo 5, con acce
 
 La revisión inicial detectó avisos de error y éxito en el formulario antes del envío. Stitch aplicó el [ajuste](prompts-hu-01.md#ajuste-después-de-revisar-el-lienzo) a las dos pantallas iniciales. Se verificó el contenido del formulario corregido en escritorio y móvil y la presencia de las seis variantes.
 
-**Verificación pendiente** · Completar el recorrido interactivo de envío válido, validación de campos y acceso sin permiso. El envío vacío desde el lienzo integrado no mostró un cambio verificable y el enlace directo de vista previa de CA-03 no cargó. La evidencia de esta revisión corresponde a las pantallas renderizadas.
+**Alcance en Stitch.** La evidencia corresponde a las ocho pantallas renderizadas. El enlace directo del formulario de prueba devolvió HTTP 502 el 30 de noviembre de 2026.
+
+## Verificación del flujo en la aplicación local
+
+El recorrido interactivo se ejecutó el 30 de noviembre de 2026 sobre React, Express y PostgreSQL local con datos ficticios. Al enviar sin descripción se mostró el error junto al campo y el asunto quedó intacto (CA-02). Al completar ambos datos se registró `HD-0005` con estado Abierto (CA-01). La colección de Postman verificó que la cuenta agente recibe `403` al intentar crear un ticket (CA-03). En pantalla móvil de 390 px se observaron ambos campos con etiquetas asociadas, con un ancho del documento de 390 px.
+
+Esta evidencia se incorpora al cierre técnico y al [expediente en Word](sprint-1/expediente-tecnico-sprint-1.docx). La participación de una persona del proceso requiere una sesión separada de validación de campo.
