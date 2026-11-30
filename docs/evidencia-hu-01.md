@@ -27,7 +27,7 @@ Se generó un sistema visual y ocho vistas en el proyecto del Equipo 5, con acce
 
 La revisión inicial detectó avisos de error y éxito en el formulario antes del envío. Stitch aplicó el [ajuste](prompts-hu-01.md#ajuste-después-de-revisar-el-lienzo) a las dos pantallas iniciales. Se verificó el contenido del formulario corregido en escritorio y móvil y la presencia de las seis variantes.
 
-**Alcance en Stitch.** La evidencia corresponde a las ocho pantallas renderizadas. El proyecto del equipo cargó en la revisión del 30 de noviembre de 2026. El enlace directo volvió a devolver HTTP 502, el formulario incrustado no recibió clics ni foco de teclado desde el lienzo y no se pudo confirmar la descarga ZIP. El recorrido interactivo del prototipo sigue pendiente.
+**Alcance en Stitch.** La evidencia corresponde a las ocho pantallas renderizadas. El proyecto del equipo cargó en la revisión del 30 de noviembre de 2026. El enlace directo volvió a devolver HTTP 502, el formulario incrustado no recibió clics ni foco de teclado desde el lienzo y no se pudo confirmar la descarga ZIP. En una comprobación posterior en entorno local (30 de noviembre de 2026), la URL pública solo devuelve la carcasa de inicio de sesión de Google/Stitch sin exportación local disponible en el equipo, por lo que el recorrido interactivo dentro de Stitch sigue bloqueado y requiere una sesión autenticada con acceso al proyecto.
 
 ## Verificación del flujo en la aplicación local
 

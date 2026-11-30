@@ -42,16 +42,28 @@ export function AgenteView({ usuario }) {
     loadQueue();
   }, [filtroEstado]);
 
+  const fetchAndApplyDetail = async (ticketId) => {
+    const data = await api.get(`/api/tickets/${ticketId}`);
+    setSelectedTicket(data.ticket);
+    setTicketEvents(data.eventos || []);
+    setSelectedCategory(data.ticket.categoria || '');
+  };
+
+  const refreshDetail = async (ticketId) => {
+    try {
+      await fetchAndApplyDetail(ticketId);
+    } catch (err) {
+      console.warn('No se pudo refrescar el historial del ticket:', err.message);
+    }
+  };
+
   const handleOpenDetail = async (ticketId) => {
     setLoadingDetail(true);
     setSelectedTicket(null);
     setAiSuggestion(null);
     setActionMessage(null);
     try {
-      const data = await api.get(`/api/tickets/${ticketId}`);
-      setSelectedTicket(data.ticket);
-      setTicketEvents(data.eventos || []);
-      setSelectedCategory(data.ticket.categoria || '');
+      await fetchAndApplyDetail(ticketId);
     } catch (err) {
       alert(err.message || 'Error al consultar ticket');
     } finally {
@@ -67,7 +79,7 @@ export function AgenteView({ usuario }) {
       const data = await api.post(`/api/tickets/${selectedTicket.id}/tomar`);
       setSelectedTicket(data.ticket);
       setActionMessage({ type: 'success', text: 'Ticket tomado exitosamente. Ha pasado a estado En atención.' });
-      handleOpenDetail(selectedTicket.id);
+      await refreshDetail(data.ticket.id);
       loadQueue();
     } catch (err) {
       setActionMessage({ type: 'error', text: err.message || 'Error al tomar el ticket' });
@@ -114,7 +126,7 @@ export function AgenteView({ usuario }) {
       });
       setSelectedTicket(data.ticket);
       setActionMessage({ type: 'success', text: `Categoría guardada exitosamente como: ${selectedCategory}` });
-      handleOpenDetail(selectedTicket.id);
+      await refreshDetail(data.ticket.id);
       loadQueue();
     } catch (err) {
       setActionMessage({ type: 'error', text: err.message || 'Error al guardar categoría' });
@@ -134,7 +146,7 @@ export function AgenteView({ usuario }) {
       const data = await api.post(`/api/tickets/${selectedTicket.id}/resolver`);
       setSelectedTicket(data.ticket);
       setActionMessage({ type: 'success', text: 'El ticket ha sido marcado como resuelto.' });
-      handleOpenDetail(selectedTicket.id);
+      await refreshDetail(data.ticket.id);
       loadQueue();
     } catch (err) {
       setActionMessage({ type: 'error', text: err.message || 'Error al resolver el ticket' });
@@ -242,7 +254,10 @@ export function AgenteView({ usuario }) {
             ) : (
               <div>
                 {actionMessage && (
-                  <div className={`alert ${actionMessage.type === 'error' ? 'alert-error' : 'alert-success'}`} role="status">
+                  <div
+                    className={`alert ${actionMessage.type === 'error' ? 'alert-error' : 'alert-success'}`}
+                    role={actionMessage.type === 'error' ? 'alert' : 'status'}
+                  >
                     <span>{actionMessage.type === 'error' ? '⚠️' : '✅'} {actionMessage.text}</span>
                   </div>
                 )}

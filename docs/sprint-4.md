@@ -19,5 +19,41 @@
 | HU-19 / CU-19 / RF-25 · Mis solicitudes | Se probó el frontend compilado en el navegador con respuestas controladas de una API local de QA. Un `503` mostró el aviso y el botón Reintentar consulta. Al activar el botón con `Enter`, la consulta conservó el filtro y una respuesta válida con `tickets: []` mostró el estado vacío. Un `200` sin el arreglo mostró el aviso de error. Al cambiar de En atención a Resuelto, se conservó la lista de Resuelto tras recibir el error tardío de En atención. La compilación y las 35 pruebas contra PostgreSQL pasaron. |
 | Arranque en modo producción | En una instancia local temporal, `/` y el ingreso respondieron `200`, PostgreSQL reportó salud `ok` y la cookie tuvo las marcas `Secure`, `HttpOnly` y `SameSite=Lax`. |
 | Despliegue y sustentación | [Guía de despliegue](despliegue.md) y [guion para la demostración y el cambio en vivo](sustentacion.md). |
+| Corrección en `AgenteView.jsx` y recorrido ampliado | Al tomar (`HU-05`), confirmar categoría (`HU-06`) o resolver (`HU-05`), `handleOpenDetail` borraba `actionMessage` inmediatamente antes de mostrarse. Se separó `refreshDetail` en `client/src/components/AgenteView.jsx` para conservar el aviso `role="status"` / `role="alert"` y actualizar el historial sin reiniciar el modal. Revalidado con `npm run build` (21 módulos), `npm test` (35/35 en PostgreSQL) y recorrido en Microsoft Edge headless sobre `http://127.0.0.1:3000`: `HU-16` (recarga de sesión), `CA-02` (conservación de asunto), `CA-01` (`HD-0013`), `CA-03` (sin formulario en agente), avisos visibles al tomar, confirmar categoría `hardware` y resolver, `HU-38` (abstención local con selector habilitado en `HD-0014`), `HU-34` (aviso de restricción para `agente2`), vista móvil `390 px` sin desbordamiento horizontal y `HU-42` (solicitante ve estado `Resuelto` y evento `RESOLUCION`). En la instancia previa de `http://127.0.0.1:3100`, `/api/health` respondió `200` y Newman pasó 23 solicitudes / 40 aserciones, pero las mutaciones desde navegador en ese puerto devolvieron `403` por requerir `ALLOWED_ORIGIN=http://127.0.0.1:3100` (el puerto `3000` por defecto ya está permitido en desarrollo). |
 
-El despliegue comprobado es local. La URL de demostración en este equipo es `http://127.0.0.1:3100/` mientras el proceso esté activo. El despliegue público requiere un servidor autorizado con HTTPS. La validación con una persona del proceso y la aprobación de entrega son actividades del equipo. El PR final a `main` sigue el plazo acordado.
+El despliegue comprobado es local (`http://127.0.0.1:3000/` con la configuración de ejemplo de `.env`, o un puerto alterno declarando `ALLOWED_ORIGIN`).
+
+## Pendientes que requieren intervención externa
+
+Estos puntos no pueden cerrarse únicamente con el repositorio local porque dependen de personas del proceso, credenciales externas o infraestructura autorizada:
+
+### 1. Validación de campo con una persona del proceso
+
+Preguntas preparadas para la sesión (ficha v0.4 · `RF-01`, `HU-01`, `HU-03`, `HU-06`):
+
+1. **Canal actual:** ¿Por qué canales reciben hoy las solicitudes de soporte (correo, WhatsApp, llamadas, formulario, presencial) y cuál sería el punto de entrada único esperado para el piloto?
+2. **Roles y permisos reales:** ¿La operación se ajusta a los dos roles del MVP (**Solicitante** y **Agente de soporte**), o existe un rol coordinador/supervisor que deba reasignar o consultar reportes globales?
+3. **Campos mínimos y obligatorios:** Para registrar un incidente inicial, ¿bastan **Asunto** (1–120) y **Descripción** (1–2.000), o hace falta algún dato operativo indispensable desde el ingreso (sede, área, equipo, urgencia)?
+4. **Categorías y tratamiento de datos:** ¿El catálogo (`hardware`, `software`, `red`, `acceso`, `otro`) cubre las solicitudes reales y qué autorización se requiere antes de enviar texto real a un proveedor externo de IA?
+
+**Registro de la sesión (completar al realizarla):**
+- Fecha y hora: _Pendiente_
+- Persona participante / rol en el proceso: _Pendiente_
+- Acuerdos y ajustes propuestos a ficha v0.4 / SRS / backlog: _Pendiente_
+
+### 2. Despliegue externo autorizado (HTTPS)
+
+Pendiente de contar con el servidor o servicio autorizado para publicar la aplicación:
+- Configurar en el entorno `NODE_ENV=production`, `DATABASE_URL` (PostgreSQL dedicado), `ALLOWED_ORIGIN` con la URL pública exacta en `https://...`, `HOST` y `PORT` si aplica proxy inverso, y cuentas provisionadas fuera de Git (`ALLOW_DEV_SEED` deshabilitado).
+- Verificar en el entorno publicado: respuesta `200` en `https://<host>/api/health`, atributos de cookie `Secure`, `HttpOnly` y `SameSite=Lax`, y recorrido completo de **Solicitante** (`HU-01`, `HU-03`, `HU-04`, `HU-42`) y **Agente** (`HU-05`, `HU-06`).
+
+### 3. Prueba con proveedor Gemini real (`HU-06` / `RNF-04`)
+
+- **Estado:** Pendiente por falta de un proyecto y una `GEMINI_API_KEY` autorizada en el entorno local.
+- **Cobertura actual:** La heurística local (`AI_PROVIDER=local`) y la integración simulada de `gemini` (encabezado `x-goog-api-key`, dominio fijo, abstención `"ninguna"` y sanitización de errores de red) pasan en `tests/backend.test.js`. Al contar con clave autorizada, ejecutar con `AI_PROVIDER=gemini` sobre datos ficticios y confirmar que la selección manual sigue disponible ante fallo.
+
+### 4. Prototipo interactivo en Google Stitch (`HU-01`)
+
+- **Estado:** Bloqueado sin sesión autenticada de Google con acceso al proyecto `10975412499487700399` (el enlace directo devolvió HTTP 502 en la revisión previa y sin sesión solo muestra la carcasa de acceso; no hay exportación ZIP en el equipo). La verificación funcional equivalente de `CA-01`, `CA-02` y `CA-03` ya cuenta con evidencia interactiva en React + PostgreSQL.
+
+El PR final `QA → main` sigue reservado para el cierre acordado de los cuatro sprints.
