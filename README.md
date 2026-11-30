@@ -11,12 +11,13 @@ Proyecto de formación de Camilo Andrés Tamayo Durán. El MVP se planifica en c
 
 ## Entregables del Sprint 1 en Word
 
-Abre `Entregables/Sprint-1` en el explorador de Antigravity. Cada documento incluye su propia portada.
+Abre `Entregables/Sprint-1` en el explorador de Antigravity. La revisión v0.4 incluye los tres Word con portada y los 42 diagramas editables por caso.
 
-- [01 · Especificación de requisitos (SRS)](Entregables/Sprint-1/01-SRS.docx)
-- [02 · Product Backlog con 42 historias y 42 casos de uso](Entregables/Sprint-1/02-Backlog-y-casos-de-uso.docx)
-- [03 · Diseño técnico, diagramas y evidencia del prototipo](Entregables/Sprint-1/03-Diseno-y-evidencias.docx)
-- [Diagramas editables en draw.io](docs/sprint-1/diagramas-help-desk.drawio) y [expediente Word consolidado](docs/sprint-1/expediente-tecnico-sprint-1.docx).
+- [01 · SRS con 42 requisitos detallados, 12 no funcionales y auditoría de los cuatro sprints](Entregables/Sprint-1/01-SRS.docx)
+- [02 · Product Backlog con 42 historias y 42 casos ilustrados](Entregables/Sprint-1/02-Backlog-y-casos-de-uso.docx)
+- [03 · Diseño técnico, prototipo y matriz de evidencias](Entregables/Sprint-1/03-Diseno-y-evidencias.docx)
+- [04 · Los 42 casos editables en draw.io](Entregables/Sprint-1/04-Casos-de-uso-CU-01-a-CU-42.drawio)
+- [Diagramas editables de arquitectura y modelos](docs/sprint-1/diagramas-help-desk.drawio) y [expediente histórico v0.3](docs/sprint-1/expediente-tecnico-sprint-1.docx).
 
 ## Referencias técnicas
 

@@ -1,55 +1,55 @@
 # Product Backlog · 42 historias de usuario
 
-Línea base v0.3 del Sprint 1. Cada historia tiene un caso de uso con precondición, acción, resultado y alternativa. El expediente Word contiene la misma trazabilidad y el archivo draw.io contiene los diagramas por grupo.
+Línea base v0.4 del Sprint 1. Cada historia tiene un caso de uso con precondición, acción, resultado y alternativa. El Word incorpora una imagen de draw.io por caso.
 
-[Expediente técnico](sprint-1/expediente-tecnico-sprint-1.docx) · [Diagramas editables](sprint-1/diagramas-help-desk.drawio)
+[Word de historias y casos](../Entregables/Sprint-1/02-Backlog-y-casos-de-uso.docx) y [42 diagramas editables](../Entregables/Sprint-1/04-Casos-de-uso-CU-01-a-CU-42.drawio).
 
 ## Prioridad y trazabilidad
 
-| Prioridad | Historia | Caso | Requisito | Grupo |
+| Prioridad | Historia | Caso | Familia y requisito detallado | Grupo |
 | --- | --- | --- | --- | --- |
-| P1 | HU-01 Registrar una solicitud | [CU-01](#hu-01--cu-01) | RF-01 | Registro |
-| P1 | HU-02 Iniciar sesión | [CU-02](#hu-02--cu-02) | RF-02 | Sesión |
-| P1 | HU-03 Listar mis solicitudes | [CU-03](#hu-03--cu-03) | RF-03 | Seguimiento |
-| P1 | HU-04 Editar una solicitud abierta | [CU-04](#hu-04--cu-04) | RF-04 | Edición y cancelación |
-| P1 | HU-05 Tomar un ticket abierto | [CU-05](#hu-05--cu-05) | RF-05 | Atención |
-| P2 | HU-06 Solicitar una sugerencia | [CU-06](#hu-06--cu-06) | RF-06 | Categoría e IA |
-| P1 | HU-07 Detectar asunto vacío | [CU-07](#hu-07--cu-07) | RF-01 | Registro |
-| P1 | HU-08 Detectar descripción vacía | [CU-08](#hu-08--cu-08) | RF-01 | Registro |
-| P1 | HU-09 Respetar los límites de texto | [CU-09](#hu-09--cu-09) | RF-01 | Registro |
-| P1 | HU-10 Normalizar espacios exteriores | [CU-10](#hu-10--cu-10) | RF-01 | Registro |
-| P1 | HU-11 Confirmar la referencia | [CU-11](#hu-11--cu-11) | RF-01 | Registro |
-| P1 | HU-12 Exigir sesión para registrar | [CU-12](#hu-12--cu-12) | RF-02 | Registro |
-| P1 | HU-13 Restringir creación por rol | [CU-13](#hu-13--cu-13) | RF-02 | Registro |
-| P1 | HU-14 Validar credenciales requeridas | [CU-14](#hu-14--cu-14) | RF-02 | Sesión |
-| P1 | HU-15 Mostrar error de ingreso | [CU-15](#hu-15--cu-15) | RF-02 | Sesión |
-| P1 | HU-16 Recuperar la sesión al recargar | [CU-16](#hu-16--cu-16) | RF-02 | Sesión |
-| P1 | HU-17 Cerrar la sesión | [CU-17](#hu-17--cu-17) | RF-02 | Sesión |
-| P1 | HU-18 Limitar intentos fallidos | [CU-18](#hu-18--cu-18) | RF-02 | Sesión |
-| P1 | HU-19 Entender la lista vacía | [CU-19](#hu-19--cu-19) | RF-03 | Seguimiento |
-| P1 | HU-20 Filtrar por estado | [CU-20](#hu-20--cu-20) | RF-03 | Seguimiento |
-| P1 | HU-21 Consultar el detalle propio | [CU-21](#hu-21--cu-21) | RF-03 | Seguimiento |
-| P1 | HU-22 Consultar el historial | [CU-22](#hu-22--cu-22) | RF-03 | Seguimiento |
-| P1 | HU-23 Restringir el detalle ajeno | [CU-23](#hu-23--cu-23) | RF-03 | Seguimiento |
-| P1 | HU-24 Cancelar una solicitud abierta | [CU-24](#hu-24--cu-24) | RF-04 | Edición y cancelación |
-| P2 | HU-25 Consultar el ticket cancelado | [CU-25](#hu-25--cu-25) | RF-04 | Edición y cancelación |
-| P2 | HU-26 Restringir edición en atención | [CU-26](#hu-26--cu-26) | RF-04 | Edición y cancelación |
-| P2 | HU-27 Restringir cancelación en atención | [CU-27](#hu-27--cu-27) | RF-04 | Edición y cancelación |
-| P2 | HU-28 Validar datos al editar | [CU-28](#hu-28--cu-28) | RF-04 | Edición y cancelación |
-| P2 | HU-29 Consultar la cola | [CU-29](#hu-29--cu-29) | RF-05 | Atención |
-| P2 | HU-30 Filtrar la cola | [CU-30](#hu-30--cu-30) | RF-03 | Atención |
-| P2 | HU-31 Evitar doble asignación | [CU-31](#hu-31--cu-31) | RF-05 | Atención |
-| P2 | HU-32 Identificar al responsable | [CU-32](#hu-32--cu-32) | RF-05 | Atención |
-| P2 | HU-33 Resolver un ticket | [CU-33](#hu-33--cu-33) | RF-05 | Atención |
-| P2 | HU-34 Restringir la gestión ajena | [CU-34](#hu-34--cu-34) | RF-05 | Atención |
-| P2 | HU-35 Conservar la trazabilidad | [CU-35](#hu-35--cu-35) | RF-05 | Atención |
-| P2 | HU-36 Exigir condición para sugerir | [CU-36](#hu-36--cu-36) | RF-06 | Categoría e IA |
-| P2 | HU-37 Identificar el origen | [CU-37](#hu-37--cu-37) | RF-06 | Categoría e IA |
-| P2 | HU-38 Abstenerse ante ambigüedad | [CU-38](#hu-38--cu-38) | RF-06 | Categoría e IA |
-| P2 | HU-39 Confirmar de forma explícita | [CU-39](#hu-39--cu-39) | RF-06 | Categoría e IA |
-| P2 | HU-40 Clasificar ante fallo del proveedor | [CU-40](#hu-40--cu-40) | RF-06 | Categoría e IA |
-| P2 | HU-41 Validar el catálogo permitido | [CU-41](#hu-41--cu-41) | RF-06 | Categoría e IA |
-| P2 | HU-42 Reflejar el resultado de atención | [CU-42](#hu-42--cu-42) | RF-03 | Seguimiento |
+| P1 | HU-01 Registrar una solicitud | [CU-01](#hu-01--cu-01) | RF-01 / RF-07 | Registro |
+| P1 | HU-02 Iniciar sesión | [CU-02](#hu-02--cu-02) | RF-02 / RF-08 | Sesión |
+| P1 | HU-03 Listar mis solicitudes | [CU-03](#hu-03--cu-03) | RF-03 / RF-09 | Seguimiento |
+| P1 | HU-04 Editar una solicitud abierta | [CU-04](#hu-04--cu-04) | RF-04 / RF-10 | Edición y cancelación |
+| P1 | HU-05 Tomar un ticket abierto | [CU-05](#hu-05--cu-05) | RF-05 / RF-11 | Atención |
+| P2 | HU-06 Solicitar una sugerencia | [CU-06](#hu-06--cu-06) | RF-06 / RF-12 | Categoría e IA |
+| P1 | HU-07 Detectar asunto vacío | [CU-07](#hu-07--cu-07) | RF-01 / RF-13 | Registro |
+| P1 | HU-08 Detectar descripción vacía | [CU-08](#hu-08--cu-08) | RF-01 / RF-14 | Registro |
+| P1 | HU-09 Respetar los límites de texto | [CU-09](#hu-09--cu-09) | RF-01 / RF-15 | Registro |
+| P1 | HU-10 Normalizar espacios exteriores | [CU-10](#hu-10--cu-10) | RF-01 / RF-16 | Registro |
+| P1 | HU-11 Confirmar la referencia | [CU-11](#hu-11--cu-11) | RF-01 / RF-17 | Registro |
+| P1 | HU-12 Exigir sesión para registrar | [CU-12](#hu-12--cu-12) | RF-02 / RF-18 | Registro |
+| P1 | HU-13 Restringir creación por rol | [CU-13](#hu-13--cu-13) | RF-02 / RF-19 | Registro |
+| P1 | HU-14 Validar credenciales requeridas | [CU-14](#hu-14--cu-14) | RF-02 / RF-20 | Sesión |
+| P1 | HU-15 Mostrar error de ingreso | [CU-15](#hu-15--cu-15) | RF-02 / RF-21 | Sesión |
+| P1 | HU-16 Recuperar la sesión al recargar | [CU-16](#hu-16--cu-16) | RF-02 / RF-22 | Sesión |
+| P1 | HU-17 Cerrar la sesión | [CU-17](#hu-17--cu-17) | RF-02 / RF-23 | Sesión |
+| P1 | HU-18 Limitar intentos fallidos | [CU-18](#hu-18--cu-18) | RF-02 / RF-24 | Sesión |
+| P1 | HU-19 Entender la lista vacía | [CU-19](#hu-19--cu-19) | RF-03 / RF-25 | Seguimiento |
+| P1 | HU-20 Filtrar por estado | [CU-20](#hu-20--cu-20) | RF-03 / RF-26 | Seguimiento |
+| P1 | HU-21 Consultar el detalle propio | [CU-21](#hu-21--cu-21) | RF-03 / RF-27 | Seguimiento |
+| P1 | HU-22 Consultar el historial | [CU-22](#hu-22--cu-22) | RF-03 / RF-28 | Seguimiento |
+| P1 | HU-23 Restringir el detalle ajeno | [CU-23](#hu-23--cu-23) | RF-03 / RF-29 | Seguimiento |
+| P1 | HU-24 Cancelar una solicitud abierta | [CU-24](#hu-24--cu-24) | RF-04 / RF-30 | Edición y cancelación |
+| P2 | HU-25 Consultar el ticket cancelado | [CU-25](#hu-25--cu-25) | RF-04 / RF-31 | Edición y cancelación |
+| P2 | HU-26 Restringir edición en atención | [CU-26](#hu-26--cu-26) | RF-04 / RF-32 | Edición y cancelación |
+| P2 | HU-27 Restringir cancelación en atención | [CU-27](#hu-27--cu-27) | RF-04 / RF-33 | Edición y cancelación |
+| P2 | HU-28 Validar datos al editar | [CU-28](#hu-28--cu-28) | RF-04 / RF-34 | Edición y cancelación |
+| P2 | HU-29 Consultar la cola | [CU-29](#hu-29--cu-29) | RF-05 / RF-35 | Atención |
+| P2 | HU-30 Filtrar la cola | [CU-30](#hu-30--cu-30) | RF-03 / RF-36 | Atención |
+| P2 | HU-31 Evitar doble asignación | [CU-31](#hu-31--cu-31) | RF-05 / RF-37 | Atención |
+| P2 | HU-32 Identificar al responsable | [CU-32](#hu-32--cu-32) | RF-05 / RF-38 | Atención |
+| P2 | HU-33 Resolver un ticket | [CU-33](#hu-33--cu-33) | RF-05 / RF-39 | Atención |
+| P2 | HU-34 Restringir la gestión ajena | [CU-34](#hu-34--cu-34) | RF-05 / RF-40 | Atención |
+| P2 | HU-35 Conservar la trazabilidad | [CU-35](#hu-35--cu-35) | RF-05 / RF-41 | Atención |
+| P2 | HU-36 Exigir condición para sugerir | [CU-36](#hu-36--cu-36) | RF-06 / RF-42 | Categoría e IA |
+| P2 | HU-37 Identificar el origen | [CU-37](#hu-37--cu-37) | RF-06 / RF-43 | Categoría e IA |
+| P2 | HU-38 Abstenerse ante ambigüedad | [CU-38](#hu-38--cu-38) | RF-06 / RF-44 | Categoría e IA |
+| P2 | HU-39 Confirmar de forma explícita | [CU-39](#hu-39--cu-39) | RF-06 / RF-45 | Categoría e IA |
+| P2 | HU-40 Clasificar ante fallo del proveedor | [CU-40](#hu-40--cu-40) | RF-06 / RF-46 | Categoría e IA |
+| P2 | HU-41 Validar el catálogo permitido | [CU-41](#hu-41--cu-41) | RF-06 / RF-47 | Categoría e IA |
+| P2 | HU-42 Reflejar el resultado de atención | [CU-42](#hu-42--cu-42) | RF-03 / RF-48 | Seguimiento |
 
 ## Historias y casos de uso
 
@@ -491,7 +491,7 @@ Como agente asignado, quiero poder escoger manualmente si falla la sugerencia pa
 - Precondición. Proveedor simulado con error, timeout o salida inválida.
 - Acción. Solicita sugerencia y luego elige una categoría.
 - Resultado y criterio de aceptación. La API devuelve ausencia controlada y la selección manual se puede confirmar.
-- Alternativa. La prueba externa con Gemini real requiere una clave autorizada.
+- Alternativa. Si el agente deja de clasificar antes de confirmar, se conserva la categoría anterior.
 
 ### HU-41 · CU-41
 

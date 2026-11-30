@@ -33,4 +33,4 @@ La revisión inicial detectó avisos de error y éxito en el formulario antes de
 
 El recorrido interactivo se ejecutó el 30 de noviembre de 2026 sobre React, Express y PostgreSQL local con datos ficticios. Al enviar sin descripción se mostró el error junto al campo y el asunto quedó intacto (CA-02). Al completar ambos datos se registró `HD-0005` con estado Abierto (CA-01). La colección de Postman verificó que la cuenta agente recibe `403` al intentar crear un ticket (CA-03). En pantalla móvil de 390 px se observaron ambos campos con etiquetas asociadas, con un ancho del documento de 390 px.
 
-Esta evidencia se incorpora al cierre técnico y al [expediente en Word](sprint-1/expediente-tecnico-sprint-1.docx). La participación de una persona del proceso requiere una sesión separada de validación de campo.
+Esta evidencia se incorpora al cierre técnico y al [diseño y evidencias en Word](../Entregables/Sprint-1/03-Diseno-y-evidencias.docx). La participación de una persona del proceso requiere una sesión separada de validación de campo.
