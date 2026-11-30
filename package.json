@@ -1,18 +1,26 @@
 {
   "name": "help-desk-equipo-5",
-  "version": "0.2.0",
-  "description": "Backend Help Desk con IA - Equipo 5",
+  "version": "0.3.0",
+  "description": "Help Desk con IA - Equipo 5 (Sprint 3: React + Express)",
   "type": "module",
   "main": "server/server.js",
   "scripts": {
-    "start": "node --env-file=.env server/server.js",
-    "dev": "node --watch --env-file=.env server/server.js",
-    "db:migrate": "node --env-file=.env server/migrate.js",
-    "db:seed": "node --env-file=.env server/seed.js",
-    "test": "node --env-file=.env --test tests/**/*.test.js"
+    "start": "node --env-file-if-exists=.env server/server.js",
+    "dev": "node --watch --env-file-if-exists=.env server/server.js",
+    "dev:client": "vite",
+    "build": "vite build",
+    "db:migrate": "node --env-file-if-exists=.env server/migrate.js",
+    "db:seed": "node --env-file-if-exists=.env server/seed.js",
+    "test": "node --env-file-if-exists=.env --test tests/**/*.test.js"
   },
   "dependencies": {
     "express": "^5.1.0",
-    "pg": "^8.13.3"
+    "pg": "^8.13.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.2.0"
   }
 }
