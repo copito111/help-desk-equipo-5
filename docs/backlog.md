@@ -261,6 +261,7 @@ Como solicitante, quiero ver por qué la lista no contiene resultados para saber
 - Acción. Abre Mis solicitudes o cambia el filtro.
 - Resultado y criterio de aceptación. La interfaz comunica que no se encontraron solicitudes.
 - Alternativa. Un error de consulta requiere un mensaje diferente al estado vacío.
+- Verificación. Se comprobaron el aviso, el reintento con teclado y la protección frente a respuestas tardías. [Evidencia del Sprint 4](sprint-4.md#evidencia-de-verificación-y-despliegue-local)
 
 ### HU-20 · CU-20
 

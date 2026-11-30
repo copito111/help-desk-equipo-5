@@ -17,9 +17,9 @@ export function SolicitanteView() {
   const confirmacion = useRef(null);
 
   // Estado para Mis Solicitudes (HU-03, HU-04)
-  const [tickets, setTickets] = useState([]);
   const [filtroEstado, setFiltroEstado] = useState('');
-  const [loadingTickets, setLoadingTickets] = useState(false);
+  const [recargaLista, setRecargaLista] = useState(0);
+  const [lista, setLista] = useState({ estado: '', recarga: 0, fase: 'cargando', tickets: [] });
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [ticketEvents, setTicketEvents] = useState([]);
   const [loadingDetail, setLoadingDetail] = useState(false);
@@ -32,25 +32,32 @@ export function SolicitanteView() {
   const [isUpdating, setIsUpdating] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
 
-  // Cargar lista de solicitudes
-  const loadTickets = async (estado = filtroEstado) => {
-    setLoadingTickets(true);
-    try {
-      const query = estado ? `?estado=${estado}` : '';
-      const data = await api.get(`/api/tickets${query}`);
-      setTickets(data?.tickets || []);
-    } catch (err) {
-      console.error('Error al cargar tickets:', err);
-    } finally {
-      setLoadingTickets(false);
-    }
-  };
+  const recargarLista = () => setRecargaLista((recarga) => recarga + 1);
 
   useEffect(() => {
-    if (activeTab === 'mis_tickets') {
-      loadTickets();
+    if (activeTab !== 'mis_tickets') return;
+
+    let vigente = true;
+    const consulta = { estado: filtroEstado, recarga: recargaLista };
+    setLista({ ...consulta, fase: 'cargando', tickets: [] });
+
+    async function cargarLista() {
+      try {
+        const query = filtroEstado ? `?estado=${filtroEstado}` : '';
+        const data = await api.get(`/api/tickets${query}`);
+        // CU-19: solo una respuesta válida puede mostrar una lista vacía.
+        if (!Array.isArray(data?.tickets)) throw new Error('Respuesta de listado no válida');
+        if (vigente) setLista({ ...consulta, fase: 'lista', tickets: data.tickets });
+      } catch {
+        if (vigente) setLista({ ...consulta, fase: 'error', tickets: [] });
+      }
     }
-  }, [activeTab, filtroEstado]);
+
+    cargarLista();
+    return () => { vigente = false; };
+  }, [activeTab, filtroEstado, recargaLista]);
+
+  const faseLista = lista.estado === filtroEstado && lista.recarga === recargaLista ? lista.fase : 'cargando';
 
   useEffect(() => {
     if (isSubmitting) return;
@@ -171,7 +178,7 @@ export function SolicitanteView() {
       setIsEditing(false);
       // Recargar eventos y lista
       handleOpenDetail(selectedTicket.id);
-      loadTickets();
+      recargarLista();
     } catch (err) {
       alert(err.message || 'Error al actualizar solicitud');
     } finally {
@@ -191,7 +198,7 @@ export function SolicitanteView() {
       const data = await api.del(`/api/tickets/${selectedTicket.id}`);
       setSelectedTicket(data.ticket);
       handleOpenDetail(selectedTicket.id);
-      loadTickets();
+      recargarLista();
     } catch (err) {
       alert(err.message || 'Error al cancelar la solicitud');
     } finally {
@@ -375,15 +382,24 @@ export function SolicitanteView() {
             </div>
           </div>
 
-          {loadingTickets ? (
+          {faseLista === 'cargando' ? (
             <p className="form-hint" role="status">Cargando solicitudes...</p>
-          ) : tickets.length === 0 ? (
+          ) : faseLista === 'error' ? (
+            <>
+              <div className="alert alert-error" role="alert">
+                <span>No se pudieron cargar las solicitudes. Intenta de nuevo.</span>
+              </div>
+              <button type="button" className="btn-secondary btn-sm" onClick={recargarLista}>
+                Reintentar consulta
+              </button>
+            </>
+          ) : lista.tickets.length === 0 ? (
             <div className="alert alert-info" role="status">
               <span>No se encontraron solicitudes registradas con el filtro seleccionado.</span>
             </div>
           ) : (
             <div role="feed" aria-label="Lista de mis tickets">
-              {tickets.map((t) => (
+              {lista.tickets.map((t) => (
                 <article key={t.id} className="ticket-item">
                   <div className="ticket-header">
                     <span className="ticket-num">{t.numero}</span>
