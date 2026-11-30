@@ -18,3 +18,5 @@ Pendiente de validar: canal actual de soporte, usuario principal, campos obligat
 ```
 
 Al pasar una tarea a otra herramienta, copia esta ficha y agrega un objetivo concreto. Usa el mismo ID para relacionar el requisito, el prototipo, el endpoint y la prueba cuando existan.
+
+Los [prompts de HU-01 para Google AI Studio y Stitch](prompts-hu-01.md) ya incorporan esta versión de la ficha y los criterios del borrador.
