@@ -10,5 +10,5 @@
 ## Sincronización del proyecto
 
 - Trabaja en esta carpeta del proyecto en Antigravity, con `develop` como rama de trabajo. Al empezar, comprueba `git status --short --branch` y actualiza las referencias de `origin` con `git fetch origin`. Conserva los cambios locales que ya estén en curso.
-- Usa el mismo sprint, versión de la ficha y referencia `HU-xx` o `CU-xx` en el código, las pruebas y las herramientas externas. Registra cada resultado en [herramientas y evidencias](docs/herramientas.md). Si cambia una decisión, actualiza la ficha, el SRS y el backlog que correspondan y enlaza los artefactos afectados.
+- Usa el mismo sprint, versión de la ficha y referencia `HU-xx` o `CU-xx` en el código, las pruebas y las herramientas externas. Registra cada resultado en [herramientas y evidencias](docs/contexto.md#seguimiento-de-herramientas-y-evidencias-por-sprint). Si cambia una decisión, actualiza la ficha, el SRS y el backlog que correspondan y enlaza los artefactos afectados.
 - Al terminar un cambio, ejecuta las comprobaciones aplicables, registra el resultado y sincroniza el commit verificado con `origin/develop`. Promueve a `QA` mediante PR con la evidencia. El [PR final de `QA` a `main`](README.md#flujo-de-ramas) se reserva para el cierre acordado de los cuatro sprints.

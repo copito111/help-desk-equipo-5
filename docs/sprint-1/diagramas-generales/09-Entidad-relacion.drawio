@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="Electron" type="device" compressed="false">
+  <diagram id="data" name="09 Entidad-relación">
+    <mxGraphModel dx="1260" dy="890" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="actor" value="ejecuta · 1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;dashed=1;exitX=1;exitY=0.91;entryX=0.55;entryY=0;" edge="1" source="users" target="events" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="audit" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;exitX=1;exitY=0.50;entryX=0;entryY=0.50;" edge="1" source="tickets" target="events" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="attend" value="atiende · 0..1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;dashed=1;exitX=0.86;exitY=1;entryX=0;entryY=0.78;" edge="1" source="users" target="tickets" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="owner" value="solicita · 1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;exitX=0.37;exitY=1;entryX=0;entryY=0.32;" edge="1" source="users" target="tickets" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="us" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;exitX=1;exitY=0.45;entryX=0;entryY=0.45;" edge="1" source="users" target="sessions" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Modelo entidad-relación" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#17355C;fontSize=30;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="45" y="28" width="1080" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="PK indica clave primaria. FK indica clave foránea. Una asignación puede estar vacía." style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#17355C;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="45" y="77" width="1080" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="users" value="&lt;div style=&quot;text-align:left;line-height:1.45&quot;&gt;&lt;b&gt;USUARIOS&lt;/b&gt;&lt;br&gt;PK id&lt;br&gt;nombre, email único&lt;br&gt;password_hash, rol&lt;br&gt;creado_en&lt;/div&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;align=left;verticalAlign=top;spacing=11;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="71" y="174" width="275" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="sessions" value="&lt;div style=&quot;text-align:left;line-height:1.45&quot;&gt;&lt;b&gt;SESIONES&lt;/b&gt;&lt;br&gt;PK token_hash&lt;br&gt;FK usuario_id&lt;br&gt;expira_en, creado_en&lt;/div&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;align=left;verticalAlign=top;spacing=11;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="449" y="174" width="275" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="tickets" value="&lt;div style=&quot;text-align:left;line-height:1.45&quot;&gt;&lt;b&gt;TICKETS&lt;/b&gt;&lt;br&gt;PK id&lt;br&gt;FK solicitante_id y agente_id&lt;br&gt;asunto, descripción&lt;br&gt;estado, categoría&lt;br&gt;creado_en, actualizado_en&lt;/div&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;align=left;verticalAlign=top;spacing=11;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="449" y="421" width="275" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="events" value="&lt;div style=&quot;text-align:left;line-height:1.45&quot;&gt;&lt;b&gt;EVENTOS_TICKET&lt;/b&gt;&lt;br&gt;PK id&lt;br&gt;FK ticket_id y actor_id&lt;br&gt;acción, detalle&lt;br&gt;creado_en&lt;/div&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;align=left;verticalAlign=top;spacing=11;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="838" y="421" width="275" height="120" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

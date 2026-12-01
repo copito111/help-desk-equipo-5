@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="Electron" type="device" compressed="false">
+  <diagram id="CU-31" name="CU-31 Evitar doble asignación">
+    <mxGraphModel page="1" pageWidth="1200" pageHeight="650" grid="1" gridSize="10" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sheet" value="" style="rounded=0;strokeColor=#D0DCE9;strokeWidth=2;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="3" y="3" width="1194" height="638" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="CU-31  Evitar doble asignación" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#16304C;fontSize=34;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="34" y="18" width="1128" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="trace" value="HU-31  /  RF-37  /  Atención" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#16304C;fontSize=23;fontColor=#365475;" vertex="1" parent="1">
+          <mxGeometry x="35" y="68" width="1126" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="boundary" value="" style="rounded=1;arcSize=10;strokeColor=#BDCEE0;fillColor=#F4F8FE;dashed=1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="315" y="113" width="845" height="136" as="geometry" />
+        </mxCell>
+        <mxCell id="system" value="Help Desk con IA" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#16304C;fontSize=23;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="342" y="122" width="780" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="actor" value="" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#16304C;shape=umlActor;strokeWidth=3;strokeColor=#193A60;fillColor=#EFF6FF;" vertex="1" parent="1">
+          <mxGeometry x="126" y="114" width="45" height="77" as="geometry" />
+        </mxCell>
+        <mxCell id="role" value="Agente de soporte" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#16304C;align=center;fontSize=22;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="34" y="196" width="230" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="use-case" value="Evitar doble asignación" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#16304C;ellipse;strokeColor=#6284AA;fillColor=#FFFFFF;strokeWidth=2;fontSize=24;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="435" y="163" width="605" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="association" style="endArrow=none;html=1;strokeColor=#557494;strokeWidth=2;exitX=1;exitY=0.62;entryX=0;entryY=0.45;" edge="1" parent="1" source="actor" target="use-case">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="precondition" value="&lt;div style=&quot;line-height:1.20&quot;&gt;&lt;b&gt;Precondición&lt;/b&gt;&lt;br&gt;Ticket abierto y dos agentes activos&lt;/div&gt;" style="rounded=1;arcSize=12;align=left;verticalAlign=middle;spacing=15;strokeWidth=2;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#16304C;fillColor=#F2F6FB;strokeColor=#B6C8DC;fontSize=23;" vertex="1" parent="1">
+          <mxGeometry x="35" y="272" width="540" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="action" value="&lt;div style=&quot;line-height:1.20&quot;&gt;&lt;b&gt;Acción del actor&lt;/b&gt;&lt;br&gt;Ambos intentan tomarlo de forma concurrente&lt;/div&gt;" style="rounded=1;arcSize=12;align=left;verticalAlign=middle;spacing=15;strokeWidth=2;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#16304C;fillColor=#E9F1FB;strokeColor=#92ABC5;fontSize=23;" vertex="1" parent="1">
+          <mxGeometry x="628" y="272" width="532" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="result" value="&lt;div style=&quot;line-height:1.20&quot;&gt;&lt;b&gt;Resultado esperado&lt;/b&gt;&lt;br&gt;Una transacción gana y la otra recibe 409&lt;/div&gt;" style="rounded=1;arcSize=12;align=left;verticalAlign=middle;spacing=15;strokeWidth=2;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#16304C;fillColor=#E8F5EF;strokeColor=#79A895;fontSize=23;" vertex="1" parent="1">
+          <mxGeometry x="35" y="444" width="540" height="151" as="geometry" />
+        </mxCell>
+        <mxCell id="alternative" value="&lt;div style=&quot;line-height:1.20&quot;&gt;&lt;b&gt;Flujo alternativo o excepción&lt;/b&gt;&lt;br&gt;El historial conserva un solo evento de asignación exitosa&lt;/div&gt;" style="rounded=1;arcSize=12;align=left;verticalAlign=middle;spacing=15;strokeWidth=2;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#16304C;fillColor=#FFF5E5;strokeColor=#B49A6A;fontSize=23;" vertex="1" parent="1">
+          <mxGeometry x="628" y="444" width="532" height="151" as="geometry" />
+        </mxCell>
+        <mxCell id="next" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#557494;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="precondition" target="action">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="main-flow" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#557494;exitX=0.22;exitY=1;entryX=0.52;entryY=0;" edge="1" parent="1" source="action" target="result">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="alternate-flow" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#557494;dashed=1;exitX=0.73;exitY=1;entryX=0.73;entryY=0;" edge="1" parent="1" source="action" target="alternative">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" value="Equipo 5  /  Sprint 1  /  Modelo de análisis" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;html=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#16304C;fontSize=18;fontColor=#365475;" vertex="1" parent="1">
+          <mxGeometry x="36" y="606" width="1118" height="27" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
