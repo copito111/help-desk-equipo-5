@@ -24,6 +24,8 @@
 
 El despliegue comprobado es local (`http://127.0.0.1:3000/` con la configuración de ejemplo de `.env`, o un puerto alterno declarando `ALLOWED_ORIGIN`).
 
+La revisión de privacidad de IA (RNF-04 y RNF-07) comprobó con proveedor simulado que Gemini recibe solo el mensaje y el rol, con estado y categoría opcionales para un envío. La suite de PostgreSQL pasó 44 pruebas, incluidas la exigencia de un secreto dedicado al guardar claves y la exclusión de los datos privados del contexto externo. El cambio también corrige los diez hipervínculos que apuntaban a rutas anteriores en los Word del Sprint 1.
+
 ---
 
 ## Pendientes que requieren intervención externa
@@ -85,6 +87,12 @@ Para cargar los usuarios ficticios, habilita `ALLOW_DEV_SEED=true` en desarrollo
 ### Sugerencia de categoría
 
 Con `AI_PROVIDER=local` la demostración usa reglas locales con datos ficticios. Para probar el proveedor real en un entorno autorizado, configura `AI_PROVIDER=gemini`, `GEMINI_MODEL` y `GEMINI_API_KEY` del lado del servidor. Los tickets del ejercicio deben contener texto ficticio. Comprueba además que puedes elegir una categoría sin sugerencia.
+
+### Configuración segura de Gemini
+
+Para guardar una clave desde la interfaz, provisiona `AI_CONFIG_SECRET` como 32 bytes aleatorios en hexadecimal en el gestor de secretos o en `.env` local. Conserva este secreto al reiniciar o actualizar el servicio. Si una clave guardada queda ilegible tras cambiar de secreto, vuelve a ingresarla con el nuevo secreto. La clave de Gemini definida directamente en `GEMINI_API_KEY` puede seguir usándose desde el entorno.
+
+En el asistente de tickets, cada consulta externa envía el mensaje y el rol. La casilla opcional incorpora el estado y la categoría solo para ese envío. La acción de resumir la cola se procesa con el asistente local. La sugerencia de categoría del agente sigue el flujo separado de HU-06.
 
 ---
 

@@ -6,16 +6,19 @@ import { AI_PROVIDERS, DEFAULT_GEMINI_MODEL } from './ai.constants.js';
 const MODEL_SLUG_REGEX = /^[a-zA-Z0-9._-]{2,80}$/;
 
 function getEncryptionKey() {
-  const secretSource =
-    process.env.AI_CONFIG_SECRET ||
-    process.env.DATABASE_URL ||
-    'helpdesk-equipo5-local-ai-config-key';
-  return crypto.createHash('sha256').update(secretSource).digest();
+  const secret = process.env.AI_CONFIG_SECRET || '';
+  return /^[\da-f]{64}$/i.test(secret) ? crypto.createHash('sha256').update(secret).digest() : null;
 }
 
 export function encryptSecret(plainText) {
+  const key = getEncryptionKey();
+  if (!key) {
+    throw new ValidationError('El servidor no puede guardar claves de Gemini.', {
+      apiKey: 'Configura AI_CONFIG_SECRET en el servidor para guardar la clave.',
+    });
+  }
   const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv('aes-256-gcm', getEncryptionKey(), iv);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
   const encrypted = Buffer.concat([cipher.update(plainText, 'utf8'), cipher.final()]);
   const tag = cipher.getAuthTag();
   return `${iv.toString('hex')}:${tag.toString('hex')}:${encrypted.toString('hex')}`;
@@ -23,13 +26,14 @@ export function encryptSecret(plainText) {
 
 export function decryptSecret(payload) {
   if (!payload || typeof payload !== 'string') return '';
+  const key = getEncryptionKey();
   const parts = payload.split(':');
-  if (parts.length !== 3) return '';
+  if (!key || parts.length !== 3) return '';
   try {
     const [ivHex, tagHex, dataHex] = parts;
     const decipher = crypto.createDecipheriv(
       'aes-256-gcm',
-      getEncryptionKey(),
+      key,
       Buffer.from(ivHex, 'hex')
     );
     decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
@@ -79,32 +83,22 @@ export async function getPublicAiConfig() {
   const row = await readDbConfigRow();
   const env = getEnvDefaults();
 
-  if (!row) {
-    const hasEnvKey = Boolean(env.apiKey);
-    return {
-      provider: env.provider,
-      model: env.model,
-      hasApiKey: hasEnvKey,
-      apiKeyMasked: hasEnvKey ? maskApiKey(env.apiKey) : null,
-      keySource: hasEnvKey ? 'env' : 'none',
-      updatedAt: null,
-    };
-  }
-
-  const hasDbKey = Boolean(row.api_key_encrypted);
+  const hasDbKey = Boolean(decryptSecret(row?.api_key_encrypted));
   const hasEnvKey = Boolean(env.apiKey);
 
   return {
-    provider: row.provider,
-    model: row.model || env.model,
+    provider: row?.provider || env.provider,
+    model: row?.model || env.model,
     hasApiKey: hasDbKey || hasEnvKey,
+    canStoreApiKey: Boolean(getEncryptionKey()),
+    storedKeyUnavailable: Boolean(row?.api_key_encrypted) && !hasDbKey,
     apiKeyMasked: hasDbKey
       ? row.api_key_masked || '••••••••'
       : hasEnvKey
       ? maskApiKey(env.apiKey)
       : null,
     keySource: hasDbKey ? 'database' : hasEnvKey ? 'env' : 'none',
-    updatedAt: row.actualizado_en ? new Date(row.actualizado_en).toISOString() : null,
+    updatedAt: row?.actualizado_en ? new Date(row.actualizado_en).toISOString() : null,
   };
 }
 
@@ -171,7 +165,7 @@ export async function saveAiConfig(actorId, payload = {}) {
     }
   }
 
-  const hasAvailableKey = Boolean(nextEncrypted) || Boolean(env.apiKey);
+  const hasAvailableKey = Boolean(decryptSecret(nextEncrypted) || env.apiKey);
   if (rawProvider === 'gemini' && !hasAvailableKey && !campos.apiKey) {
     campos.apiKey = 'Debe ingresar una API Key de Gemini para activar este proveedor.';
   }

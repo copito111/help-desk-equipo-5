@@ -321,7 +321,11 @@ export function AiSettingsView({ aiConfig, onConfigUpdated }) {
               </span>
             ) : (
               <span id="hint-gemini-key" className="form-hint">
-                {aiConfig?.hasApiKey
+                {aiConfig?.canStoreApiKey === false
+                  ? 'Para guardar una clave desde aquí, configura AI_CONFIG_SECRET en el servidor.'
+                  : aiConfig?.storedKeyUnavailable
+                  ? 'La clave guardada requiere volver a ingresarse para usar el secreto actual.'
+                  : aiConfig?.hasApiKey
                   ? `Clave actual en ${
                       aiConfig.keySource === 'database' ? 'base de datos cifrada' : 'entorno (.env)'
                     }: ${aiConfig.apiKeyMasked}. Déjalo vacío si solo deseas cambiar el modelo.`
@@ -401,7 +405,7 @@ export function AiSettingsView({ aiConfig, onConfigUpdated }) {
             <button
               type="submit"
               className="btn-primary"
-              disabled={isSaving || isTesting || isClearing}
+              disabled={isSaving || isTesting || isClearing || (Boolean(apiKeyInput.trim()) && aiConfig?.canStoreApiKey === false)}
             >
               <Save size={16} aria-hidden="true" />
               <span>{isSaving ? 'Guardando...' : 'Guardar configuración'}</span>
@@ -417,7 +421,7 @@ export function AiSettingsView({ aiConfig, onConfigUpdated }) {
               <span>{isTesting ? 'Probando...' : 'Probar conexión'}</span>
             </button>
 
-            {aiConfig?.keySource === 'database' && !confirmDelete && (
+            {(aiConfig?.keySource === 'database' || aiConfig?.storedKeyUnavailable) && !confirmDelete && (
               <button
                 type="button"
                 className="btn-ghost-danger"

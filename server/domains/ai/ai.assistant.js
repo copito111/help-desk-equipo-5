@@ -161,39 +161,11 @@ function validateMessage(message) {
   return trimmed;
 }
 
-function formatQueueSummaryText(queueSummary) {
-  if (!queueSummary) return '';
-  if (queueSummary.text) return queueSummary.text;
-
-  const abiertos = queueSummary.abierto ?? queueSummary.abiertos;
-  const enAtencion = queueSummary.en_atencion ?? queueSummary.enAtencion;
-  const resueltos = queueSummary.resuelto ?? queueSummary.resueltos;
-  const cancelados = queueSummary.cancelado ?? queueSummary.cancelados;
-  const parts = [];
-
-  if (queueSummary.total !== undefined) parts.push(`total=${queueSummary.total}`);
-  if (abiertos !== undefined) parts.push(`abierto=${abiertos}`);
-  if (enAtencion !== undefined) parts.push(`en_atencion=${enAtencion}`);
-  if (resueltos !== undefined) parts.push(`resuelto=${resueltos}`);
-  if (cancelados !== undefined) parts.push(`cancelado=${cancelados}`);
-
-  return parts.join(', ');
-}
-
-function buildGeminiPrompt({ message, context }) {
+function buildGeminiPrompt({ message, rol, ticket }) {
   const contextLines = [];
-  if (context.rol) contextLines.push(`- Rol del usuario: ${context.rol}`);
-  if (context.activeView) contextLines.push(`- Vista actual: ${context.activeView}`);
-
-  const queueText = formatQueueSummaryText(context.queueSummary);
-  if (queueText) contextLines.push(`- Resumen de cola: ${queueText}`);
-
-  if (context.ticket) {
-    const t = context.ticket;
-    contextLines.push(
-      `- Ticket activo: numero=${t.numero || 'N/A'}, estado=${t.estado || 'N/A'}, categoria=${t.categoria || 'sin confirmar'}, asunto="${t.asunto || 'N/A'}", descripcion="${t.descripcion || 'N/A'}"`
-    );
-  }
+  if (rol) contextLines.push(`- Rol del usuario: ${rol}`);
+  if (ticket?.estado) contextLines.push(`- Estado del ticket: ${ticket.estado}`);
+  if (ticket?.categoria) contextLines.push(`- Categoría del ticket: ${ticket.categoria}`);
 
   const contextBlock =
     contextLines.length > 0
@@ -341,7 +313,7 @@ function buildSuggestions({ context, intents }) {
 /**
  * Genera una respuesta determinista en español usando reglas del dominio, contexto y heurística local.
  *
- * @param {{ message: string, context?: object, usuario?: { id?: number, nombre?: string, rol?: string } }} params
+ * @param {{ message: string, context?: object, useGemini?: boolean, includeTicketContext?: boolean, usuario?: { id?: number, nombre?: string, rol?: string } }} params
  * @returns {{ reply: string, origin: 'local', suggestions?: string[] }}
  */
 export function buildLocalAssistantReply({ message, context, usuario } = {}) {
@@ -399,7 +371,7 @@ export function buildLocalAssistantReply({ message, context, usuario } = {}) {
  * @param {{ timeoutMs?: number, fetchFn?: typeof fetch, apiKey?: string, model?: string, provider?: string, runtime?: object }} [options]
  * @returns {Promise<{ reply: string, origin: 'gemini' | 'local', model?: string, fallbackNote?: string, suggestions?: string[] }>}
  */
-export async function askTicketAssistant({ message, context, usuario } = {}, options = {}) {
+export async function askTicketAssistant({ message, context, useGemini, includeTicketContext, usuario } = {}, options = {}) {
   const safeMessage = validateMessage(message);
   const safeContext = sanitizeContext(context, usuario);
 
@@ -411,10 +383,14 @@ export async function askTicketAssistant({ message, context, usuario } = {}, opt
   const timeoutMs = options.timeoutMs || GEMINI_TIMEOUT_MS;
   const fetchImpl = options.fetchFn || globalThis.fetch;
 
-  if (provider === 'gemini' && apiKey) {
+  if (useGemini === true && provider === 'gemini' && apiKey) {
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-      const prompt = buildGeminiPrompt({ message: safeMessage, context: safeContext });
+      const prompt = buildGeminiPrompt({
+        message: safeMessage,
+        rol: safeContext.rol,
+        ticket: includeTicketContext === true ? safeContext.ticket : null,
+      });
 
       const response = await fetchImpl(url, {
         method: 'POST',

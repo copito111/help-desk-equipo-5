@@ -103,3 +103,13 @@ El 30 de noviembre de 2026 se sirvió el React compilado desde Express en `127.0
 | RNF-03 | Con el navegador a 390 px, ambos campos conservaron etiquetas asociadas y el documento no tuvo desbordamiento horizontal. |
 
 La prueba usó cuentas y tickets ficticios. Newman volvió a ejecutar la colección de Postman contra el servidor integrado con 23 solicitudes y 40 aserciones, sin fallos. [Evidencia de HU-01](sprint-1.md#verificación-del-flujo-en-la-aplicación-local)
+
+---
+
+## 7. Bitácora de IA · Sprint 3 y evolución modular
+
+| Intervención / Prompt resumido | Historia / Alcance | Aporte incorporado | Revisión humana y evidencia |
+| --- | --- | --- | --- |
+| **Integración inicial React + Vite (`Sprint 3`)** · Implementar vistas de sesión, Solicitante y Agente conectadas a Express 5 por cookie `httpOnly`, con validación en vivo, foco accesible y diseño Stitch. | HU-01 a HU-06, RNF-03 | Cliente en `client/`, proxy `/api` en `vite.config.js`, envío desde `dist/` en mismo origen y flujo completo de creación, edición, cancelación, toma, sugerencia y resolución. | Verificado con `npm run build`, 35 pruebas en PostgreSQL, Newman (23 solicitudes / 40 aserciones) y prueba móvil a `390 px`. |
+| **Refactorización a arquitectura por dominios** · Reorganizar `server/` y `client/src/` por dominios de negocio (`auth`, `tickets`, `ai`, `health`) y capa `shared/` desacoplando rutas HTTP, servicios y repositorios SQL. | Mantenibilidad (`RNF-11`, `RNF-12`) | Separación en `server/domains/*`, `server/shared/*`, `client/src/domains/*` y `client/src/shared/*`, eliminando duplicación en validadores y modales. | Revisión técnica con `code-reviewer` (`APPROVE`, 0 hallazgos críticos/altos), `npm run build` y `npm test` aprobados sin regresiones. |
+| **Rediseño UI, tema oscuro, chatbot y configuración de Gemini** · Incorporar layout con barra lateral, tema claro/oscuro, guía de flujo, panel asistente tipo chatbot y gestión segura de API Key de Gemini desde interfaz para agentes. | HU-06, RNF-04, UX | `WorkspaceShell`, `TicketWorkflowGuide`, `useTheme`, `useGsapScrollEffects`, `TicketAssistantPanel` (`/api/ai/assistant`) y `AiSettingsView` (`/api/ai/config*`, tabla cifrada `configuracion_ia`). | Probado con `npm run db:migrate`, `npm run build` (`2,220` módulos), **42/42 pruebas** en PostgreSQL (`npm test`) y Microsoft Edge headless (`1440×900` y `390×844`). |
