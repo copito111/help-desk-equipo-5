@@ -31,12 +31,12 @@ export function LoginView({ onLoginSuccess, theme, onToggleTheme }) {
       const ctx = gsap.context(() => {
         gsap.fromTo(
           '[data-login-stagger]',
-          { y: 18, opacity: 0 },
+          { y: 6, opacity: 0.75 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.48,
-            stagger: 0.08,
+            duration: 0.24,
+            stagger: 0.035,
             ease: 'power3.out',
             clearProps: 'transform,opacity',
           }
@@ -127,33 +127,32 @@ export function LoginView({ onLoginSuccess, theme, onToggleTheme }) {
       <main className="login-main" role="main">
         <div className="login-grid">
           <section className="login-showcase" data-login-stagger aria-label="Descripción de la plataforma">
-            <span className="showcase-pill">Operación unificada de soporte</span>
             <h1 className="showcase-title">
-              Atiende incidentes con trazabilidad clara y clasificación asistida.
+              Soporte técnico, paso a paso.
             </h1>
             <p className="showcase-lead">
-              Centraliza el registro de solicitudes, coordina la cola de agentes sin colisiones y conecta tu API Key de Google Gemini desde la interfaz.
+              Registra una solicitud y sigue su avance hasta que el equipo de soporte la resuelva.
             </p>
             <div className="showcase-points">
               <div className="showcase-point">
                 <Clock size={18} aria-hidden="true" />
                 <div>
-                  <strong>Seguimiento en tiempo real</strong>
-                  <span>Historial inmutable de cada cambio de estado.</span>
+                  <strong>Seguimiento e historial</strong>
+                  <span>Consulta el estado de tu ticket y sus cambios.</span>
                 </div>
               </div>
               <div className="showcase-point">
                 <Sparkles size={18} aria-hidden="true" />
                 <div>
-                  <strong>Asistente chatbot y sugerencias IA</strong>
-                  <span>Guía contextual de flujo y clasificación con Gemini o modo local.</span>
+                  <strong>Categorías con ayuda de IA</strong>
+                  <span>La IA sugiere una categoría y el agente la confirma.</span>
                 </div>
               </div>
               <div className="showcase-point">
                 <ShieldCheck size={18} aria-hidden="true" />
                 <div>
-                  <strong>Sesiones seguras por rol</strong>
-                  <span>Separación estricta entre Solicitante y Agente.</span>
+                  <strong>Acceso por rol</strong>
+                  <span>Los solicitantes consultan sus tickets y los agentes gestionan la cola.</span>
                 </div>
               </div>
             </div>
@@ -162,7 +161,7 @@ export function LoginView({ onLoginSuccess, theme, onToggleTheme }) {
           <div className="card login-card" data-login-stagger>
             <h2 className="card-title">Iniciar sesión</h2>
             <p className="card-description">
-              Ingrese con su cuenta aprovisionada para acceder a la Mesa de Ayuda.
+              Accede con tu cuenta de la mesa de ayuda.
             </p>
 
             {generalError && (
