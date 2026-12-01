@@ -23,9 +23,7 @@ export function App() {
   const [activeNav, setActiveNav] = useState('cola');
   const [openTicketCount, setOpenTicketCount] = useState(null);
   const [revealKey, setRevealKey] = useState('');
-  const [assistantOpen, setAssistantOpen] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1180 : true
-  );
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [contextTicket, setContextTicket] = useState(null);
   const [queueSummary, setQueueSummary] = useState(null);
 
@@ -128,11 +126,11 @@ export function App() {
 
   const pageMeta = isSolicitante
     ? activeNav === 'mis_tickets'
-      ? { title: 'Mis solicitudes', subtitle: 'Seguimiento, edición y trazabilidad de tus tickets' }
-      : { title: 'Nueva solicitud', subtitle: 'Registra un incidente o requerimiento de soporte' }
+      ? { title: 'Mis solicitudes' }
+      : { title: 'Nueva solicitud' }
     : activeNav === 'ia'
     ? { title: 'Asistente Gemini IA', subtitle: 'Administra tu API Key y modelo de clasificación desde la interfaz' }
-    : { title: 'Cola de atención', subtitle: 'Gestiona, clasifica y resuelve tickets de soporte' };
+    : { title: 'Cola de atención' };
 
   const assistantPanel = (
     <TicketAssistantPanel
