@@ -2,7 +2,7 @@
 
 Línea base v0.4 del Sprint 1. Cada historia tiene un caso de uso con precondición, acción, resultado y alternativa. El Word incorpora una imagen de draw.io por caso.
 
-[Word de historias y casos](../Entregables/Sprint-1/02-Backlog-y-casos-de-uso.docx) y [42 diagramas editables](../Entregables/Sprint-1/04-Casos-de-uso-CU-01-a-CU-42.drawio).
+[Word de historias y casos](sprint-1/02-Backlog-y-casos-de-uso.docx) e [Índice de los 42 diagramas individuales editables (CU-01 a CU-42)](sprint-1/casos-de-uso/README.md).
 
 ## Prioridad y trazabilidad
 

@@ -124,3 +124,34 @@ stateDiagram-v2
     Cancelado --> [*]
     Resuelto --> [*]
 ```
+
+## Estructura modular por dominios
+
+El código de backend (`server/`) y frontend (`client/src/`) está organizado por **dominios de negocio** (vertical slices) en lugar de agruparse por capas técnicas genéricas:
+
+```text
+server/
+├── app.js                         # Ensamblado HTTP, middlewares transversales y manejo de errores
+├── server.js                      # Arranque HTTP (HOST/PORT) y limpieza periódica de sesiones
+├── shared/                        # Infraestructura reutilizable entre dominios
+│   ├── db/                        # Pool PostgreSQL, transacciones, migraciones SQL y seed controlado
+│   └── http/                      # Cookies, CORS/Origin y errores de dominio HTTP
+└── domains/
+    ├── auth/                      # Identidad y sesiones (crypto, session, middleware, rate-limit, service, routes)
+    ├── tickets/                   # Mesa de ayuda (constants, validators, repository, service, routes)
+    ├── ai/                        # Clasificación, config Gemini cifrada y chatbot (constants, config, gemini-provider, assistant, service, routes)
+    └── health/                    # Verificación de salud del sistema y conectividad PostgreSQL
+
+client/src/
+├── App.jsx                        # Orquestador de sesión, tema claro/oscuro, panel asistente y rutas por rol
+├── shared/
+│   ├── api/httpClient.js          # Cliente fetch con cookies de sesión y captura de 401
+│   ├── hooks/                     # useGsapScrollEffects (ScrollTrigger), useTheme (claro/oscuro)
+│   └── ui/                        # WorkspaceShell (sidebar + topbar Apple), TicketWorkflowGuide, Badge, TicketCard, TicketTimeline
+└── domains/
+    ├── auth/                      # auth.api.js, LoginView.jsx
+    ├── tickets/                   # tickets.api.js, CreateTicketForm.jsx, SolicitanteView.jsx, modals, AgenteView.jsx
+    └── ai/                        # ai.api.js, CategorySuggestionPanel.jsx, AiSettingsView.jsx, TicketAssistantPanel.jsx
+```
+
+Esta separación aisla las reglas de negocio, validaciones y repositorios SQL dentro de cada dominio, manteniendo las rutas HTTP y vistas de React delgadas y fáciles de probar.

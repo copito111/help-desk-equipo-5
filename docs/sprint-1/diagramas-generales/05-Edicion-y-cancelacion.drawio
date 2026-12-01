@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="Electron" type="device" compressed="false">
+  <diagram id="group3" name="05 Edición y cancelación">
+    <mxGraphModel dx="1260" dy="890" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Casos de uso | Edición y cancelación" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#17355C;fontSize=30;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="45" y="28" width="1080" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="La ficha de cada CU incluye precondición, acción, resultado y ruta alternativa." style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#17355C;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="45" y="77" width="1080" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="boundary" value="" style="rounded=1;strokeColor=#AABDD4;fillColor=#F6F9FC;dashed=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="205" y="132" width="906" height="620" as="geometry" />
+        </mxCell>
+        <mxCell id="edge28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;exitX=1;exitY=0.52;entryX=0;entryY=0.5;" edge="1" source="actor0" target="CU-28" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;exitX=1;exitY=0.52;entryX=0;entryY=0.5;" edge="1" source="actor0" target="CU-27" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge26" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;exitX=1;exitY=0.52;entryX=0;entryY=0.5;" edge="1" source="actor0" target="CU-26" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;exitX=1;exitY=0.52;entryX=0;entryY=0.5;" edge="1" source="actor0" target="CU-25" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;exitX=1;exitY=0.52;entryX=0;entryY=0.5;" edge="1" source="actor0" target="CU-24" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge04" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;exitX=1;exitY=0.52;entryX=0;entryY=0.5;" edge="1" source="actor0" target="CU-04" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sys" value="Help Desk con IA" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#17355C;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="223" y="140" width="600" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="actor0" value="Solicitante" style="shape=umlActor;html=1;whiteSpace=wrap;verticalLabelPosition=bottom;verticalAlign=top;strokeColor=#17355C;fillColor=#EFF5FC;fontColor=#17355C;fontFamily=Arial;fontSize=15;labelWidth=145;" vertex="1" parent="1">
+          <mxGeometry x="74" y="368" width="60" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="CU-04" value="&lt;b&gt;CU-04&lt;/b&gt; Editar una solicitud abierta&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;HU-04 · RF-04&lt;/span&gt;" style="ellipse;html=1;whiteSpace=wrap;strokeColor=#6D8AAE;strokeWidth=1.3;fillColor=#FFFFFF;fontFamily=Arial;fontColor=#17355C;fontSize=15;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="375" y="183" width="522" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="CU-24" value="&lt;b&gt;CU-24&lt;/b&gt; Cancelar una solicitud abierta&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;HU-24 · RF-04&lt;/span&gt;" style="ellipse;html=1;whiteSpace=wrap;strokeColor=#6D8AAE;strokeWidth=1.3;fillColor=#FFFFFF;fontFamily=Arial;fontColor=#17355C;fontSize=15;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="375" y="248" width="522" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="CU-25" value="&lt;b&gt;CU-25&lt;/b&gt; Consultar el ticket cancelado&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;HU-25 · RF-04&lt;/span&gt;" style="ellipse;html=1;whiteSpace=wrap;strokeColor=#6D8AAE;strokeWidth=1.3;fillColor=#FFFFFF;fontFamily=Arial;fontColor=#17355C;fontSize=15;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="375" y="313" width="522" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="CU-26" value="&lt;b&gt;CU-26&lt;/b&gt; Restringir edición en atención&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;HU-26 · RF-04&lt;/span&gt;" style="ellipse;html=1;whiteSpace=wrap;strokeColor=#6D8AAE;strokeWidth=1.3;fillColor=#FFFFFF;fontFamily=Arial;fontColor=#17355C;fontSize=15;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="375" y="378" width="522" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="CU-27" value="&lt;b&gt;CU-27&lt;/b&gt; Restringir cancelación en atención&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;HU-27 · RF-04&lt;/span&gt;" style="ellipse;html=1;whiteSpace=wrap;strokeColor=#6D8AAE;strokeWidth=1.3;fillColor=#FFFFFF;fontFamily=Arial;fontColor=#17355C;fontSize=15;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="375" y="443" width="522" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="CU-28" value="&lt;b&gt;CU-28&lt;/b&gt; Validar datos al editar&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;HU-28 · RF-04&lt;/span&gt;" style="ellipse;html=1;whiteSpace=wrap;strokeColor=#6D8AAE;strokeWidth=1.3;fillColor=#FFFFFF;fontFamily=Arial;fontColor=#17355C;fontSize=15;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="375" y="508" width="522" height="53" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -24,7 +24,7 @@ El equipo parte de la hipótesis de que las solicitudes llegan por varios canale
 
 ## Requisitos detallados RF-07 a RF-48
 
-Cada requisito se vincula con su historia y caso. El [SRS en Word](../Entregables/Sprint-1/01-SRS.docx) especifica condición, resultado exigido, comprobación y correspondencia con los cuatro sprints.
+Cada requisito se vincula con su historia y caso. El [SRS en Word](sprint-1/01-SRS.docx) especifica condición, resultado exigido, comprobación y correspondencia con los cuatro sprints.
 
 | ID | Familia | Historia y caso | Comportamiento |
 | --- | --- | --- | --- |
@@ -92,4 +92,4 @@ Cada requisito se vincula con su historia y caso. El [SRS en Word](../Entregable
 
 Se adoptan dos roles, una cola de atención y cuatro estados para construir el MVP de formación. La aplicación se usa con datos ficticios y cuentas provisionadas. La sugerencia de IA será optativa y el agente conserva la decisión. El equipo debe validar el canal actual de soporte, los perfiles reales, los campos y la política de datos antes de usar información de una organización.
 
-El [Product Backlog](backlog.md) contiene 42 historias y 42 casos de uso trazados a los requisitos. La [arquitectura de referencia](arquitectura.md), los [diagramas editables de draw.io](sprint-1/diagramas-help-desk.drawio) y el [SRS en Word](../Entregables/Sprint-1/01-SRS.docx) completan la línea base.
+El [Product Backlog](backlog.md) contiene 42 historias y 42 casos de uso trazados a los requisitos. La [arquitectura de referencia](arquitectura.md), los [diagramas generales de arquitectura y dominio](sprint-1/diagramas-generales/README.md), los [42 diagramas individuales por caso de uso (CU-01 a CU-42)](sprint-1/casos-de-uso/README.md) y el [SRS en Word](sprint-1/01-SRS.docx) completan la línea base.

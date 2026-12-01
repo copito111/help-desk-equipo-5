@@ -1,10 +1,10 @@
 {
   "files.exclude": {
-    "docs/**/*.md": true,
     "**/dist": true,
     "**/node_modules": true
   },
   "search.exclude": {
-    "docs/**/*.md": false
+    "**/dist": true,
+    "**/node_modules": true
   }
 }

@@ -1,10 +1,10 @@
 import { describe, it, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../server/app.js';
-import { pool, createPool, setPool } from '../server/db.js';
-import { runMigrations } from '../server/migrate.js';
-import { seedDatabase, DEMO_PASSWORD } from '../server/seed.js';
-import { resetRateLimits } from '../server/middleware/rate-limit.js';
+import { pool, createPool, setPool } from '../server/shared/db/pool.js';
+import { runMigrations } from '../server/shared/db/migrate.js';
+import { seedDatabase, DEMO_PASSWORD } from '../server/shared/db/seed.js';
+import { resetRateLimits } from '../server/domains/auth/auth.rate-limit.js';
 
 describe('Backend Sprint 2 - Help Desk con IA', () => {
   let server;
@@ -639,7 +639,7 @@ describe('Backend Sprint 2 - Help Desk con IA', () => {
     });
 
     it('Heurística local con límites de palabra evita falsos positivos con subcadenas (pared, equipo, etc.)', async () => {
-      const { classifyLocally } = await import('../server/services/ai-suggestion.js');
+      const { classifyLocally } = await import('../server/domains/ai/ai.service.js');
 
       // 'pared' no debe coincidir con 'red', 'equipo' no debe coincidir con 'ip'
       const resultadoSubcadena = classifyLocally('Pintura en la pared del equipo de trabajo');
@@ -647,27 +647,27 @@ describe('Backend Sprint 2 - Help Desk con IA', () => {
     });
 
     it('Heurística local devuelve null ante texto sin señales concluyentes', async () => {
-      const { classifyLocally } = await import('../server/services/ai-suggestion.js');
+      const { classifyLocally } = await import('../server/domains/ai/ai.service.js');
       const resultadoSinSenales = classifyLocally('Consulta general sobre horarios de atención');
       assert.equal(resultadoSinSenales, null);
     });
 
     it('Heurística local devuelve null ante señales claras de múltiples categorías (conflicto/ambigüedad)', async () => {
-      const { classifyLocally } = await import('../server/services/ai-suggestion.js');
+      const { classifyLocally } = await import('../server/domains/ai/ai.service.js');
       // Hardware + Red simultáneas
       const resultadoMultiple = classifyLocally('El monitor no enciende y además se cayó la conexión wifi de internet');
       assert.equal(resultadoMultiple, null);
     });
 
     it('Heurística local clasifica correctamente cuando hay señal unívoca de hardware, red o acceso', async () => {
-      const { classifyLocally } = await import('../server/services/ai-suggestion.js');
+      const { classifyLocally } = await import('../server/domains/ai/ai.service.js');
       assert.equal(classifyLocally('Problema con el teclado y mouse del computador'), 'hardware');
       assert.equal(classifyLocally('Corte de enlace de internet y conexion ethernet'), 'red');
       assert.equal(classifyLocally('Olvido de contraseña y bloqueo de usuario para el login'), 'acceso');
     });
 
     it('Proveedor Gemini: usa encabezado x-goog-api-key, dominio fijo, maneja abstención ninguna y sanitiza errores', async () => {
-      const { suggestCategory } = await import('../server/services/ai-suggestion.js');
+      const { suggestCategory } = await import('../server/domains/ai/ai.service.js');
 
       const prevProvider = process.env.AI_PROVIDER;
       const prevKey = process.env.GEMINI_API_KEY;
@@ -739,6 +739,255 @@ describe('Backend Sprint 2 - Help Desk con IA', () => {
       );
 
       process.env.NODE_ENV = prevEnv;
+    });
+  });
+
+  describe('Configuración de IA y API Key de Gemini desde interfaz', () => {
+    let solicitanteCookie;
+    let agenteCookie;
+
+    before(async () => {
+      const sol = await loginAs('solicitante@helpdesk.test');
+      solicitanteCookie = sol.cookie;
+
+      const ag = await loginAs('agente@helpdesk.test');
+      agenteCookie = ag.cookie;
+    });
+
+    after(async () => {
+      await testPool.query('DELETE FROM configuracion_ia');
+    });
+
+    it('Requiere sesión autenticada para consultar GET /api/ai/config (401)', async () => {
+      const res = await fetch(`${baseUrl}/api/ai/config`);
+      assert.equal(res.status, 401);
+    });
+
+    it('Rechaza PUT /api/ai/config cuando el rol es solicitante (403)', async () => {
+      const res = await fetch(`${baseUrl}/api/ai/config`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Cookie: solicitanteCookie },
+        body: JSON.stringify({ provider: 'gemini', apiKey: 'AIzaTestSecretKey123456' }),
+      });
+      assert.equal(res.status, 403);
+    });
+
+    it('Rechaza activar Gemini sin API Key configurada (400)', async () => {
+      const prevKey = process.env.GEMINI_API_KEY;
+      delete process.env.GEMINI_API_KEY;
+
+      const res = await fetch(`${baseUrl}/api/ai/config`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Cookie: agenteCookie },
+        body: JSON.stringify({ provider: 'gemini', model: 'gemini-2.5-flash' }),
+      });
+
+      assert.equal(res.status, 400);
+      const data = await res.json();
+      assert.ok(data.campos?.apiKey);
+
+      if (prevKey) process.env.GEMINI_API_KEY = prevKey;
+    });
+
+    it('Agente guarda API Key de Gemini cifrada en BD, devuelve solo clave enmascarada y permite eliminarla', async () => {
+      const rawKey = 'AIzaSyTestFakeKeyForUnitTest9876';
+      const putRes = await fetch(`${baseUrl}/api/ai/config`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Cookie: agenteCookie },
+        body: JSON.stringify({
+          provider: 'gemini',
+          model: 'gemini-2.5-flash',
+          apiKey: rawKey,
+        }),
+      });
+
+      assert.equal(putRes.status, 200);
+      const putData = await putRes.json();
+      assert.equal(putData.config.provider, 'gemini');
+      assert.equal(putData.config.model, 'gemini-2.5-flash');
+      assert.equal(putData.config.hasApiKey, true);
+      assert.equal(putData.config.keySource, 'database');
+      assert.equal(putData.config.apiKeyMasked, 'AIza••••9876');
+      assert.ok(!JSON.stringify(putData).includes(rawKey));
+
+      // Verificar que solicitante tampoco ve la clave en texto plano al consultar estado
+      const getRes = await fetch(`${baseUrl}/api/ai/config`, {
+        headers: { Cookie: solicitanteCookie },
+      });
+      assert.equal(getRes.status, 200);
+      const getData = await getRes.json();
+      assert.equal(getData.config.provider, 'gemini');
+      assert.ok(!JSON.stringify(getData).includes(rawKey));
+
+      // Eliminar la clave y revertir a local
+      const delRes = await fetch(`${baseUrl}/api/ai/config/key`, {
+        method: 'DELETE',
+        headers: { Cookie: agenteCookie },
+      });
+      assert.equal(delRes.status, 200);
+      const delData = await delRes.json();
+      assert.equal(delData.config.provider, 'local');
+      assert.equal(delData.config.hasApiKey, false);
+      assert.equal(delData.config.apiKeyMasked, null);
+    });
+
+    it('verifyGeminiConnection sanitiza errores HTTP y de red sin filtrar la clave', async () => {
+      const { verifyGeminiConnection } = await import('../server/domains/ai/ai.gemini-provider.js');
+
+      const okRes = await verifyGeminiConnection(
+        { apiKey: 'AIzaFakeKey123456', model: 'gemini-2.5-flash' },
+        { fetchFn: async () => ({ ok: true, status: 200 }) }
+      );
+      assert.equal(okRes.ok, true);
+
+      const errRes = await verifyGeminiConnection(
+        { apiKey: 'AIzaFakeKey123456', model: 'gemini-2.5-flash' },
+        { fetchFn: async () => ({ ok: false, status: 401 }) }
+      );
+      assert.equal(errRes.ok, false);
+      assert.ok(!errRes.detalle.includes('AIzaFakeKey123456'));
+
+      const freeTierBlockedRes = await verifyGeminiConnection(
+        { apiKey: 'AQ.FakeKey123456', model: 'gemini-2.5-flash' },
+        {
+          fetchFn: async () => ({
+            ok: false,
+            status: 403,
+            json: async () => ({
+              error: {
+                code: 403,
+                message: 'The Gemini API free tier is not available for this project.',
+                status: 'PERMISSION_DENIED',
+              },
+            }),
+          }),
+        }
+      );
+      assert.equal(freeTierBlockedRes.ok, false);
+      assert.match(freeTierBlockedRes.detalle, /nivel gratuito de Gemini API no está disponible/);
+      assert.ok(!freeTierBlockedRes.detalle.includes('AQ.FakeKey123456'));
+    });
+
+    it('listGeminiModels filtra por generateContent, quita prefijo models/ y POST /api/ai/config/models valida clave y rol', async () => {
+      const { listGeminiModels } = await import('../server/domains/ai/ai.gemini-provider.js');
+
+      const mockFetchModels = async (url, opts) => {
+        assert.equal(url, 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=100');
+        assert.equal(opts.headers['x-goog-api-key'], 'AIzaFakeListKey123');
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            models: [
+              {
+                name: 'models/gemini-2.5-flash',
+                displayName: 'Gemini 2.5 Flash',
+                supportedGenerationMethods: ['generateContent', 'countTokens'],
+              },
+              {
+                name: 'models/gemini-2.5-pro',
+                displayName: 'Gemini 2.5 Pro',
+                supportedGenerationMethods: ['generateContent'],
+              },
+              {
+                name: 'models/gemini-2.5-flash-image',
+                displayName: 'Gemini 2.5 Flash Image',
+                supportedGenerationMethods: ['generateContent'],
+              },
+              {
+                name: 'models/embedding-001',
+                displayName: 'Embedding',
+                supportedGenerationMethods: ['embedContent'],
+              },
+            ],
+          }),
+        };
+      };
+
+      const freeRes = await listGeminiModels(
+        { apiKey: 'AIzaFakeListKey123', freeTierOnly: true },
+        { fetchFn: mockFetchModels }
+      );
+      assert.equal(freeRes.ok, true);
+      assert.equal(freeRes.models.length, 1);
+      assert.equal(freeRes.models[0].id, 'gemini-2.5-flash');
+
+      const allRes = await listGeminiModels(
+        { apiKey: 'AIzaFakeListKey123', freeTierOnly: false },
+        { fetchFn: mockFetchModels }
+      );
+      assert.equal(allRes.ok, true);
+      assert.equal(allRes.models.length, 3);
+
+      // Solicitante recibe 403 en POST /api/ai/config/models
+      const forbiddenRes = await fetch(`${baseUrl}/api/ai/config/models`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: solicitanteCookie },
+        body: JSON.stringify({ apiKey: 'AIzaFakeListKey123' }),
+      });
+      assert.equal(forbiddenRes.status, 403);
+
+      // Agente sin clave recibe 400
+      const prevKey = process.env.GEMINI_API_KEY;
+      delete process.env.GEMINI_API_KEY;
+      const missingRes = await fetch(`${baseUrl}/api/ai/config/models`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: agenteCookie },
+        body: JSON.stringify({}),
+      });
+      assert.equal(missingRes.status, 400);
+      if (prevKey) process.env.GEMINI_API_KEY = prevKey;
+    });
+
+    it('POST /api/ai/assistant requiere sesión (401), valida mensaje (400) y responde en contexto para ambos roles', async () => {
+      const unauthRes = await fetch(`${baseUrl}/api/ai/assistant`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'Hola' }),
+      });
+      assert.equal(unauthRes.status, 401);
+
+      const emptyRes = await fetch(`${baseUrl}/api/ai/assistant`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: solicitanteCookie },
+        body: JSON.stringify({ message: '   ' }),
+      });
+      assert.equal(emptyRes.status, 400);
+
+      const solRes = await fetch(`${baseUrl}/api/ai/assistant`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: solicitanteCookie },
+        body: JSON.stringify({
+          message: 'Explícame el flujo de estados',
+          context: { rol: 'solicitante', activeView: 'mis_tickets' },
+        }),
+      });
+      assert.equal(solRes.status, 200);
+      const solData = await solRes.json();
+      assert.equal(solData.origin, 'local');
+      assert.match(solData.reply, /abierto/i);
+      assert.ok(Array.isArray(solData.suggestions));
+
+      const agRes = await fetch(`${baseUrl}/api/ai/assistant`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: agenteCookie },
+        body: JSON.stringify({
+          message: 'Pasos de diagnóstico para este ticket',
+          context: {
+            rol: 'agente',
+            ticket: {
+              numero: 'HD-0001',
+              asunto: 'Corte de enlace wifi',
+              descripcion: 'Sin conexion ethernet ni red inalambrica en sala 2',
+              estado: 'en_atencion',
+            },
+          },
+        }),
+      });
+      assert.equal(agRes.status, 200);
+      const agData = await agRes.json();
+      assert.match(agData.reply, /HD-0001/);
+      assert.match(agData.reply, /red/i);
     });
   });
 });

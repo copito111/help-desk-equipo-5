@@ -7,7 +7,7 @@
 - Construir el frontend, verificar la configuración de despliegue, iniciar la aplicación con una base PostgreSQL y comprobar la salud y el ingreso. Registrar la URL del entorno realmente verificado.
 - Revisar las variables locales y conservar los secretos fuera de Git. Configurar HTTPS y cuentas provisionadas para un entorno externo.
 - Vincular la evidencia y la bitácora al PR de la entrega que llega a `QA`.
-- Usar el [guion de sustentación](sustentacion.md) y demostrar el cambio en vivo. El PR `QA → main` se abre al cumplirse el plazo y los criterios de los cuatro sprints.
+- Usar el [guion de sustentación](#guion-de-sustentación-y-cambio-en-vivo) y demostrar el cambio en vivo. El PR `QA → main` se abre al cumplirse el plazo y los criterios de los cuatro sprints.
 
 ## Evidencia de verificación y despliegue local
 
@@ -18,6 +18,93 @@
 | Teclado · RNF-03, HU-07, HU-08 y HU-11 | En `127.0.0.1:3100`, `Tab` y `Enter` permitieron iniciar sesión como solicitante y registrar una solicitud ficticia. En la primera prueba el foco volvía a la página al registrar `HD-0008`. Tras la corrección se repitió el recorrido. Con ambos campos vacíos el foco pasó a Asunto. Al omitir solo la descripción, se conservó el asunto y el foco pasó a Descripción. La confirmación de `HD-0009` recibió el foco y mostró el estado Abierto. `Tab` llegó a Ver seguimiento y Crear otra solicitud devolvió el foco a Asunto. La compilación y las 35 pruebas automatizadas volvieron a pasar. |
 | HU-19 / CU-19 / RF-25 · Mis solicitudes | Se probó el frontend compilado en el navegador con respuestas controladas de una API local de QA. Un `503` mostró el aviso y el botón Reintentar consulta. Al activar el botón con `Enter`, la consulta conservó el filtro y una respuesta válida con `tickets: []` mostró el estado vacío. Un `200` sin el arreglo mostró el aviso de error. Al cambiar de En atención a Resuelto, se conservó la lista de Resuelto tras recibir el error tardío de En atención. La compilación y las 35 pruebas contra PostgreSQL pasaron. |
 | Arranque en modo producción | En una instancia local temporal, `/` y el ingreso respondieron `200`, PostgreSQL reportó salud `ok` y la cookie tuvo las marcas `Secure`, `HttpOnly` y `SameSite=Lax`. |
-| Despliegue y sustentación | [Guía de despliegue](despliegue.md) y [guion para la demostración y el cambio en vivo](sustentacion.md). |
+| Despliegue y sustentación | [Guía de instalación y despliegue](#guía-de-instalación-y-despliegue) y [guion para la demostración y el cambio en vivo](#guion-de-sustentación-y-cambio-en-vivo). |
+| Corrección en `AgenteView` y recorrido ampliado | Al tomar (`HU-05`), confirmar categoría (`HU-06`) o resolver (`HU-05`), `handleOpenDetail` borraba `actionMessage` inmediatamente antes de mostrarse. Se separó `refreshDetail` en `AgenteView.jsx` para conservar el aviso `role="status"` / `role="alert"` y actualizar el historial sin reiniciar el modal (conservado en la refactorización modular por dominios en `client/src/domains/tickets/`). Revalidado con `npm run build`, `npm test` (35/35 en PostgreSQL en la entrega inicial; ampliado a 42/42 tras añadir configuración gráfica de Gemini y asistente chatbot), Newman (23 solicitudes / 40 aserciones) y recorrido en Microsoft Edge headless sobre `http://127.0.0.1:3000`. |
+| Rediseño UI, tema oscuro, Gemini en UI y chatbot asistente | Se incorporó navegación lateral izquierda, barra flotante translúcida estilo Apple, animaciones de scroll con GSAP (`ScrollTrigger`), guía visual de flujo en 4 pasos (`TicketWorkflowGuide` y `TicketStepProgress`), tema oscuro completo (`data-theme="dark"`), módulo seguro para configurar API Key de Gemini y consultar modelos gratuitos desde la interfaz (`002_ai_config.sql`, `/api/ai/config*`), y panel derecho tipo chatbot (`Asistente de Tickets`, `POST /api/ai/assistant`). Verificado el 30 de noviembre de 2026 con `npm run db:migrate`, `npm run build` (`2220` módulos en `dist/`), `npm test` (`42/42` pruebas aprobadas contra PostgreSQL) y Microsoft Edge headless en `1440×900` y `390×844` en tema claro y oscuro (`0` errores de consola/página y `0` desbordamiento horizontal). |
 
-El despliegue comprobado es local. La URL de demostración en este equipo es `http://127.0.0.1:3100/` mientras el proceso esté activo. El despliegue público requiere un servidor autorizado con HTTPS. La validación con una persona del proceso y la aprobación de entrega son actividades del equipo. El PR final a `main` sigue el plazo acordado.
+El despliegue comprobado es local (`http://127.0.0.1:3000/` con la configuración de ejemplo de `.env`, o un puerto alterno declarando `ALLOWED_ORIGIN`).
+
+---
+
+## Pendientes que requieren intervención externa
+
+Estos puntos no pueden cerrarse únicamente con el repositorio local porque dependen de personas del proceso, credenciales externas o infraestructura autorizada:
+
+### 1. Validación de campo con una persona del proceso
+
+Preguntas preparadas para la sesión (ficha v0.4 · `RF-01`, `HU-01`, `HU-03`, `HU-06`):
+
+1. **Canal actual:** ¿Por qué canales reciben hoy las solicitudes de soporte (correo, WhatsApp, llamadas, formulario, presencial) y cuál sería el punto de entrada único esperado para el piloto?
+2. **Roles y permisos reales:** ¿La operación se ajusta a los dos roles del MVP (**Solicitante** y **Agente de soporte**), o existe un rol coordinador/supervisor que deba reasignar o consultar reportes globales?
+3. **Campos mínimos y obligatorios:** Para registrar un incidente inicial, ¿bastan **Asunto** (1–120) y **Descripción** (1–2.000), o hace falta algún dato operativo indispensable desde el ingreso (sede, área, equipo, urgencia)?
+4. **Categorías y tratamiento de datos:** ¿El catálogo (`hardware`, `software`, `red`, `acceso`, `otro`) cubre las solicitudes reales y qué autorización se requiere antes de enviar texto real a un proveedor externo de IA?
+
+**Registro de la sesión (completar al realizarla):**
+- Fecha y hora: _Pendiente_
+- Persona participante / rol en el proceso: _Pendiente_
+- Acuerdos y ajustes propuestos a ficha v0.4 / SRS / backlog: _Pendiente_
+
+### 2. Despliegue externo autorizado (HTTPS)
+
+Pendiente de contar con el servidor o servicio autorizado para publicar la aplicación:
+- Configurar en el entorno `NODE_ENV=production`, `DATABASE_URL` (PostgreSQL dedicado), `ALLOWED_ORIGIN` con la URL pública exacta en `https://...`, `HOST` y `PORT` si aplica proxy inverso, y cuentas provisionadas fuera de Git (`ALLOW_DEV_SEED` deshabilitado).
+- Verificar en el entorno publicado: respuesta `200` en `https://<host>/api/health`, atributos de cookie `Secure`, `HttpOnly` y `SameSite=Lax`, y recorrido completo de **Solicitante** (`HU-01`, `HU-03`, `HU-04`, `HU-42`) y **Agente** (`HU-05`, `HU-06`).
+
+### 3. Prueba con proveedor Gemini real (`HU-06` / `RNF-04`)
+
+- **Estado:** Pendiente por falta de un proyecto y una `GEMINI_API_KEY` autorizada en el entorno local.
+- **Cobertura actual:** La heurística local (`AI_PROVIDER=local`) y la integración simulada de `gemini` (encabezado `x-goog-api-key`, dominio fijo, abstención `"ninguna"` y sanitización de errores de red) pasan en `tests/backend.test.js`. Al contar con clave autorizada, ejecutar con `AI_PROVIDER=gemini` sobre datos ficticios y confirmar que la selección manual sigue disponible ante fallo.
+
+### 4. Prototipo interactivo en Google Stitch (`HU-01`)
+
+- **Estado:** Bloqueado sin sesión autenticada de Google con acceso al proyecto `10975412499487700399` (el enlace directo devolvió HTTP 502 en la revisión previa y sin sesión solo muestra la carcasa de acceso; no hay exportación ZIP en el equipo). La verificación funcional equivalente de `CA-01`, `CA-02` y `CA-03` ya cuenta con evidencia interactiva en React + PostgreSQL.
+
+El PR final `QA → main` sigue reservado para el cierre acordado de los cuatro sprints.
+
+---
+
+## Guía de instalación y despliegue
+
+### Preparación
+
+El proyecto requiere Node.js 22.12 o posterior, npm y PostgreSQL. Crea una base vacía y una cuenta de base de datos con permisos sobre el esquema del Help Desk. El archivo `.env.example` incluye las variables de configuración del servidor. Configura `.env` de forma local o usa el gestor de secretos del servidor.
+
+```sh
+npm ci
+npm run db:migrate
+npm run build
+npm start
+```
+
+La API y la interfaz comparten origen. Comprueba `/api/health` en el mismo host que sirve la interfaz. En un entorno externo configura `NODE_ENV=production`, `DATABASE_URL` y `ALLOWED_ORIGIN` con la URL pública exacta en HTTPS. Solo si el proxy debe comunicarse con el proceso desde otra interfaz, configura `HOST` para escuchar en la interfaz correspondiente. Usa `PORT` para el puerto interno.
+
+### Demostración local
+
+Para cargar los usuarios ficticios, habilita `ALLOW_DEV_SEED=true` en desarrollo, configura una contraseña de demostración en `DEMO_PASSWORD` y ejecuta `npm run db:seed`. El sembrado debe hacerse en una base dedicada al proyecto. Las cuentas de prueba y los ejemplos de HU-01 están documentados en la [API](api.md).
+
+### Sugerencia de categoría
+
+Con `AI_PROVIDER=local` la demostración usa reglas locales con datos ficticios. Para probar el proveedor real en un entorno autorizado, configura `AI_PROVIDER=gemini`, `GEMINI_MODEL` y `GEMINI_API_KEY` del lado del servidor. Los tickets del ejercicio deben contener texto ficticio. Comprueba además que puedes elegir una categoría sin sugerencia.
+
+---
+
+## Guion de sustentación y cambio en vivo
+
+### Pasos de la presentación
+
+1. **Planteamiento del problema:** Explicar el problema que se quiere validar y mostrar en el SRS cómo se delimitó el MVP.
+2. **Rol Solicitante:** Entrar como Solicitante, enviar datos ficticios, mostrar el número de ticket y demostrar el mensaje por campo cuando falta información.
+3. **Seguimiento e historial:** Consultar el estado y el historial. Explicar qué comprueba la API al solicitar un ticket de otra cuenta.
+4. **Rol Agente e IA:** Entrar como Agente, tomar el ticket, pedir una categoría, elegir la categoría y resolverlo. Mostrar el historial y explicar el caso en que el proveedor de IA falla.
+5. **Calidad y Git:** Mostrar la prueba de API y el PR que lleva su evidencia a `QA`. Explicar para qué sirven las ramas y qué evidencia exige el PR final a `main`.
+
+### Cambio en vivo
+
+Cambiar un mensaje de validación de HU-01 en React o el asunto de un caso ficticio de prueba de Postman. Explicar dónde vive la validación de servidor, ejecutar el caso positivo y el negativo y comparar el resultado con CA-02. Cada integrante debe indicar qué commit, prueba o entregable preparó en realidad.
+
+#### Guía rápida verificada para la demostración
+
+1. **Mensaje en cliente (React):** `client/src/domains/tickets/ticket.validation.js` y `client/src/domains/tickets/CreateTicketForm.jsx` (validación para `asunto` y `descripcion`). Tras modificarlo, ejecutar `npm run build` y probar en la pestaña **Nueva solicitud** dejando `Descripción` vacía o con espacios (CA-02 debe conservar el texto de `Asunto`).
+2. **Validación en servidor (Express):** `server/domains/tickets/ticket.validators.js` y `server/domains/tickets/ticket.routes.js` en `POST /api/tickets` (recorta espacios con `.trim()`, exige 1–120 en `asunto` y 1–2000 en `descripcion`, y devuelve HTTP `400` con mapa `campos`).
+3. **Caso positivo y negativo en API (Postman / Newman):** en `postman/help-desk.postman_collection.json`, comparar `CA-02 · Rechaza asunto en blanco` (`400`) con `CA-01 · Crea solicitud con un número único` (`201`, número `HD-xxxx` y estado `abierto`).
+4. **Comprobación de respaldo:** ejecutar `npm test` (42 pruebas contra PostgreSQL en esquema aislado) y verificar que `GET /api/health` responde `200`.
