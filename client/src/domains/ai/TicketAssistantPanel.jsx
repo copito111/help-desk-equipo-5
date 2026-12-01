@@ -28,8 +28,9 @@ const QUICK_ACTIONS_BY_ROLE = {
   ],
   agente: [
     {
-      label: 'Resumir cola',
+      label: 'Resumir cola en local',
       prompt: 'Resume el estado actual de la cola de tickets y dime qué debería priorizar.',
+      localOnly: true,
     },
     {
       label: 'Diagnóstico rápido',
@@ -74,7 +75,7 @@ function createWelcomeMessage(rol) {
       ? 'Hola. Soy tu Asistente de Tickets. Puedo ayudarte a priorizar la cola, analizar un ticket seleccionado, sugerir diagnósticos rápidos o aclarar el flujo operativo.'
       : 'Hola. Soy tu Asistente de Tickets. Puedo ayudarte a redactar solicitudes más claras, revisar en qué etapa está tu ticket o sugerir verificaciones rápidas.',
     suggestions: isAgente
-      ? ['Resumir cola', 'Diagnóstico rápido']
+      ? ['Resumir cola en local', 'Diagnóstico rápido']
       : ['Redactar mejor un ticket', 'Ayuda con el flujo'],
   };
 }
@@ -111,7 +112,10 @@ export function TicketAssistantPanel({
   const [messages, setMessages] = useState(() => [createWelcomeMessage(rol)]);
   const [inputValue, setInputValue] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [includeTicket, setIncludeTicket] = useState(false);
   const messagesEndRef = useRef(null);
+  const isGeminiActive = aiConfig?.provider === 'gemini' && Boolean(aiConfig?.hasApiKey);
+  const ticketId = selectedTicket?.id;
 
   useEffect(() => {
     setMessages([createWelcomeMessage(rol)]);
@@ -121,13 +125,16 @@ export function TicketAssistantPanel({
     messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth' });
   }, [messages, isSending]);
 
+  useEffect(() => {
+    setIncludeTicket(false);
+  }, [ticketId, isGeminiActive, isOpen]);
+
   if (!isOpen) return null;
 
-  const isGeminiActive = aiConfig?.provider === 'gemini' && Boolean(aiConfig?.hasApiKey);
   const quickActions = QUICK_ACTIONS_BY_ROLE[rol] || QUICK_ACTIONS_BY_ROLE.solicitante;
   const contextLabel = getContextLabel(selectedTicket, activeView, queueSummary);
 
-  const sendMessage = async (rawText) => {
+  const sendMessage = async (rawText, { localOnly = false } = {}) => {
     const trimmed = String(rawText || '').trim();
     if (!trimmed || isSending) return;
 
@@ -140,12 +147,21 @@ export function TicketAssistantPanel({
     setMessages((prev) => [...prev, userMsg]);
     setInputValue('');
     setIsSending(true);
+    const useGemini = isGeminiActive && !localOnly;
+    const includeTicketContext = useGemini && includeTicket && Boolean(selectedTicket);
+    setIncludeTicket(false);
 
     try {
       const data = await aiApi.askAssistant({
         message: trimmed,
-        context: {
-          rol: usuario?.rol,
+        useGemini,
+        includeTicketContext,
+        context: useGemini ? {
+          ticket: includeTicketContext ? {
+            estado: selectedTicket.estado,
+            categoria: selectedTicket.categoria,
+          } : null,
+        } : {
           activeView,
           queueSummary,
           ticket: selectedTicket
@@ -181,6 +197,7 @@ export function TicketAssistantPanel({
           role: 'assistant',
           text: replyText,
           origin,
+          fallbackNote: data?.fallbackNote,
           suggestions,
         },
       ]);
@@ -401,6 +418,7 @@ export function TicketAssistantPanel({
                   </div>
                 )}
                 <p>{isUser ? msg.text : renderFormattedText(msg.text)}</p>
+                {msg.fallbackNote && <p className="form-hint">{msg.fallbackNote}</p>}
               </div>
 
               {!isUser && Array.isArray(msg.suggestions) && msg.suggestions.length > 0 && (
@@ -413,7 +431,10 @@ export function TicketAssistantPanel({
                       key={suggestion}
                       type="button"
                       className="btn-secondary btn-sm"
-                      onClick={() => sendMessage(suggestion)}
+                      onClick={() => {
+                        const action = quickActions.find(({ label }) => label === suggestion);
+                        sendMessage(action?.prompt || suggestion, { localOnly: action?.localOnly });
+                      }}
                       disabled={isSending}
                       style={{
                         minHeight: '28px',
@@ -470,7 +491,7 @@ export function TicketAssistantPanel({
             key={action.label}
             type="button"
             className="btn-secondary btn-sm"
-            onClick={() => sendMessage(action.prompt)}
+            onClick={() => sendMessage(action.prompt, { localOnly: action.localOnly })}
             disabled={isSending}
             style={{
               minHeight: '30px',
@@ -483,6 +504,23 @@ export function TicketAssistantPanel({
           </button>
         ))}
       </div>
+
+      {isGeminiActive && (
+        <div className="assistant-sharing" id="assistant-sharing-note">
+          <p>Gemini recibe el mensaje que envíes y tu rol. Usa datos ficticios.</p>
+          {selectedTicket && (
+            <label>
+              <input
+                type="checkbox"
+                checked={includeTicket}
+                onChange={(event) => setIncludeTicket(event.target.checked)}
+                disabled={isSending}
+              />
+              Incluir estado y categoría del ticket en este envío
+            </label>
+          )}
+        </div>
+      )}
 
       <form
         className="assistant-input-form"
@@ -502,6 +540,7 @@ export function TicketAssistantPanel({
         <input
           id="assistant-message-input"
           type="text"
+          aria-describedby={isGeminiActive ? 'assistant-sharing-note' : undefined}
           className="form-input"
           placeholder="Pregunta sobre tickets, flujo o diagnóstico..."
           value={inputValue}

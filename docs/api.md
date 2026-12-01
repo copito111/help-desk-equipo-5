@@ -390,11 +390,12 @@ Solicita a la IA del servidor una recomendación de categoría a partir del asun
 #### `GET /api/ai/config`
 Consulta el estado público de la configuración de IA sin exponer la API Key en texto plano.
 - **Acceso:** Requiere sesión activa (`solicitante` o `agente`).
-- **Respuesta 200 OK:** `{ "config": { "provider": "local" | "gemini", "model": string, "hasApiKey": boolean, "apiKeyMasked": string | null, "keySource": "database" | "env" | "none", "updatedAt": string | null } }`
+- **Respuesta 200 OK:** `{ "config": { "provider": "local" | "gemini", "model": string, "hasApiKey": boolean, "canStoreApiKey": boolean, "storedKeyUnavailable": boolean, "apiKeyMasked": string | null, "keySource": "database" | "env" | "none", "updatedAt": string | null } }`
 
 #### `PUT /api/ai/config`
 Guarda el proveedor, modelo y/o API Key de Gemini desde la interfaz gráfica (cifrada en PostgreSQL con AES-256-GCM en la tabla `configuracion_ia`).
 - **Acceso:** Exclusivo para rol `agente` (`403 Forbidden` para `solicitante`).
+- **Almacenamiento:** Requiere `AI_CONFIG_SECRET` con 32 bytes aleatorios en formato hexadecimal. Sin un secreto válido, guardar una clave devuelve `400`. `storedKeyUnavailable` indica que la clave antigua requiere el secreto apropiado o volver a ingresarse.
 - **Respuesta 200 OK:** `{ "config": { ... }, "mensaje": "Configuración de IA actualizada correctamente" }`
 
 #### `DELETE /api/ai/config/key`
@@ -407,9 +408,10 @@ Elimina la API Key almacenada en base de datos y revierte a heurística local si
 - **Acceso:** Exclusivo para rol `agente`.
 
 #### `POST /api/ai/assistant`
-Atiende consultas en el panel lateral derecho **Asistente de Tickets** usando contexto del rol, resumen de cola y ticket activo.
+Atiende consultas en el panel lateral **Asistente de Tickets**. El modo local puede usar el resumen de cola y el contexto del ticket dentro de la aplicación.
 - **Acceso:** Requiere sesión activa (`solicitante` o `agente`).
-- **Cuerpo:** `{ "message": string (1-600), "context"?: { "rol", "activeView", "queueSummary", "ticket" } }`
+- **Cuerpo:** `{ "message": string (1-600), "useGemini"?: boolean, "includeTicketContext"?: boolean, "context"?: { "activeView", "queueSummary", "ticket" } }`
+- **Gemini:** Requiere `useGemini: true` y un proveedor disponible. Envía el mensaje y el rol de la sesión. Si `includeTicketContext` es `true`, añade únicamente estado y categoría validados. Los demás campos del ticket y el resumen de cola permanecen dentro de la aplicación.
 - **Respuesta 200 OK:** `{ "reply": string, "origin": "gemini" | "local", "model"?: string, "fallbackNote"?: string, "suggestions"?: string[] }`
 
 ---

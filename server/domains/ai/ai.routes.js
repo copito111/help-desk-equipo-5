@@ -109,6 +109,8 @@ aiRouter.post('/assistant', async (req, res, next) => {
     const result = await askTicketAssistant({
       message: req.body?.message,
       context: req.body?.context,
+      useGemini: req.body?.useGemini === true,
+      includeTicketContext: req.body?.includeTicketContext === true,
       usuario: req.usuario,
     });
     return res.status(200).json(result);

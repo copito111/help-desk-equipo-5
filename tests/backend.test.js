@@ -1,5 +1,6 @@
 import { describe, it, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import { createApp } from '../server/app.js';
 import { pool, createPool, setPool } from '../server/shared/db/pool.js';
 import { runMigrations } from '../server/shared/db/migrate.js';
@@ -745,8 +746,11 @@ describe('Backend Sprint 2 - Help Desk con IA', () => {
   describe('Configuración de IA y API Key de Gemini desde interfaz', () => {
     let solicitanteCookie;
     let agenteCookie;
+    let previousConfigSecret;
 
     before(async () => {
+      previousConfigSecret = process.env.AI_CONFIG_SECRET;
+      process.env.AI_CONFIG_SECRET = randomBytes(32).toString('hex');
       const sol = await loginAs('solicitante@helpdesk.test');
       solicitanteCookie = sol.cookie;
 
@@ -755,6 +759,8 @@ describe('Backend Sprint 2 - Help Desk con IA', () => {
     });
 
     after(async () => {
+      if (previousConfigSecret === undefined) delete process.env.AI_CONFIG_SECRET;
+      else process.env.AI_CONFIG_SECRET = previousConfigSecret;
       await testPool.query('DELETE FROM configuracion_ia');
     });
 
@@ -789,6 +795,22 @@ describe('Backend Sprint 2 - Help Desk con IA', () => {
       if (prevKey) process.env.GEMINI_API_KEY = prevKey;
     });
 
+    it('Rechaza guardar una clave sin el secreto dedicado del servidor', async () => {
+      const secret = process.env.AI_CONFIG_SECRET;
+      delete process.env.AI_CONFIG_SECRET;
+      try {
+        const res = await fetch(`${baseUrl}/api/ai/config`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Cookie: agenteCookie },
+          body: JSON.stringify({ provider: 'gemini', apiKey: 'ClaveFicticiaDePrueba123' }),
+        });
+        assert.equal(res.status, 400);
+        assert.match((await res.json()).campos.apiKey, /AI_CONFIG_SECRET/);
+      } finally {
+        process.env.AI_CONFIG_SECRET = secret;
+      }
+    });
+
     it('Agente guarda API Key de Gemini cifrada en BD, devuelve solo clave enmascarada y permite eliminarla', async () => {
       const rawKey = 'AIzaSyTestFakeKeyForUnitTest9876';
       const putRes = await fetch(`${baseUrl}/api/ai/config`, {
@@ -818,6 +840,23 @@ describe('Backend Sprint 2 - Help Desk con IA', () => {
       const getData = await getRes.json();
       assert.equal(getData.config.provider, 'gemini');
       assert.ok(!JSON.stringify(getData).includes(rawKey));
+
+      const secret = process.env.AI_CONFIG_SECRET;
+      const envKey = process.env.GEMINI_API_KEY;
+      process.env.AI_CONFIG_SECRET = randomBytes(32).toString('hex');
+      delete process.env.GEMINI_API_KEY;
+      try {
+        const afterRotation = await fetch(`${baseUrl}/api/ai/config`, {
+          headers: { Cookie: agenteCookie },
+        });
+        const { config } = await afterRotation.json();
+        assert.equal(config.storedKeyUnavailable, true);
+        assert.equal(config.hasApiKey, false);
+        assert.equal(config.apiKeyMasked, null);
+      } finally {
+        process.env.AI_CONFIG_SECRET = secret;
+        if (envKey !== undefined) process.env.GEMINI_API_KEY = envKey;
+      }
 
       // Eliminar la clave y revertir a local
       const delRes = await fetch(`${baseUrl}/api/ai/config/key`, {
@@ -937,6 +976,39 @@ describe('Backend Sprint 2 - Help Desk con IA', () => {
       });
       assert.equal(missingRes.status, 400);
       if (prevKey) process.env.GEMINI_API_KEY = prevKey;
+    });
+
+    it('El asistente requiere uso explícito de Gemini y limita el contexto externo a estado y categoría', async () => {
+      const { askTicketAssistant } = await import('../server/domains/ai/ai.assistant.js');
+      const sent = [];
+      const options = {
+        runtime: { provider: 'gemini', apiKey: 'clave-ficticia', model: 'gemini-2.5-flash' },
+        fetchFn: async (_url, request) => {
+          sent.push(JSON.parse(request.body).contents[0].parts[0].text);
+          return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: 'Respuesta de prueba' }] } }] }) };
+        },
+      };
+      const input = {
+        message: 'Ayuda con el flujo',
+        usuario: { rol: 'agente', nombre: 'NombreFicticioQA' },
+        context: {
+          activeView: 'VistaFicticiaQA', queueSummary: 'ColaFicticiaQA',
+          ticket: { numero: 'HD-TEST-987', asunto: 'AsuntoFicticioQA', descripcion: 'DetalleFicticioQA', estado: 'abierto', categoria: 'red' },
+        },
+      };
+      assert.equal((await askTicketAssistant(input, options)).origin, 'local');
+      assert.equal(sent.length, 0);
+
+      await askTicketAssistant({ ...input, useGemini: true }, options);
+      await askTicketAssistant({ ...input, useGemini: true, includeTicketContext: true }, options);
+      assert.equal(sent.length, 2);
+      assert.match(sent[0], /Ayuda con el flujo/);
+      assert.doesNotMatch(sent[0], /Estado del ticket:|Categoría del ticket:/);
+      assert.match(sent[1], /Estado del ticket: abierto/);
+      assert.match(sent[1], /Categoría del ticket: red/);
+      for (const prompt of sent) {
+        assert.doesNotMatch(prompt, /HD-TEST-987|AsuntoFicticioQA|DetalleFicticioQA|NombreFicticioQA|VistaFicticiaQA|ColaFicticiaQA/);
+      }
     });
 
     it('POST /api/ai/assistant requiere sesión (401), valida mensaje (400) y responde en contexto para ambos roles', async () => {
