@@ -20,6 +20,7 @@ erDiagram
     USUARIOS |o..o{ TICKETS : atiende
     TICKETS ||--o{ EVENTOS_TICKET : registra
     USUARIOS ||--o{ EVENTOS_TICKET : ejecuta
+    USUARIOS |o..o| CONFIGURACION_IA : configura
     USUARIOS {
         integer id PK
         text nombre
@@ -51,9 +52,18 @@ erDiagram
         text detalle
         timestamptz creado_en
     }
+    CONFIGURACION_IA {
+        integer id PK
+        text provider
+        text model
+        text api_key_encrypted
+        text api_key_masked
+        integer actualizado_por FK
+        timestamptz actualizado_en
+    }
 ```
 
-El identificador público del ticket se deriva del ID con el prefijo `HD-`. Su unicidad depende de la clave primaria. `agente_id` y `categoria` pueden quedar vacíos mientras el ticket esté abierto. La cancelación conserva el historial.
+El identificador público del ticket se deriva del ID con el prefijo `HD-`. Su unicidad depende de la clave primaria. `agente_id` y `categoria` pueden quedar vacíos mientras el ticket esté abierto. La cancelación conserva el historial. La tabla `configuracion_ia` (`002_ai_config.sql`) almacena un único registro (`id = 1`) con el proveedor activo (`local` o `gemini`), el modelo seleccionado y la clave API cifrada de forma segura en servidor (`api_key_encrypted`), exponiendo únicamente su máscara (`api_key_masked`).
 
 ## Casos de uso
 
