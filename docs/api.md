@@ -385,6 +385,33 @@ Solicita a la IA del servidor una recomendación de categoría a partir del asun
   - `403 Forbidden`: Si el ticket está asignado a otro agente.
   - `409 Conflict`: Si el ticket no está en estado `en_atencion` (ej. si aún está `abierto`).
 
+### 4.6 Configuración de IA y Asistente de Tickets
+
+#### `GET /api/ai/config`
+Consulta el estado público de la configuración de IA sin exponer la API Key en texto plano.
+- **Acceso:** Requiere sesión activa (`solicitante` o `agente`).
+- **Respuesta 200 OK:** `{ "config": { "provider": "local" | "gemini", "model": string, "hasApiKey": boolean, "apiKeyMasked": string | null, "keySource": "database" | "env" | "none", "updatedAt": string | null } }`
+
+#### `PUT /api/ai/config`
+Guarda el proveedor, modelo y/o API Key de Gemini desde la interfaz gráfica (cifrada en PostgreSQL con AES-256-GCM en la tabla `configuracion_ia`).
+- **Acceso:** Exclusivo para rol `agente` (`403 Forbidden` para `solicitante`).
+- **Respuesta 200 OK:** `{ "config": { ... }, "mensaje": "Configuración de IA actualizada correctamente" }`
+
+#### `DELETE /api/ai/config/key`
+Elimina la API Key almacenada en base de datos y revierte a heurística local si no hay clave en `.env`.
+- **Acceso:** Exclusivo para rol `agente`.
+
+#### `POST /api/ai/config/models` y `POST /api/ai/config/test`
+- `POST /api/ai/config/models`: Consulta a Google Gemini los modelos compatibles con `generateContent` (filtrados por defecto a nivel gratuito: Flash, Flash-Lite y Gemma).
+- `POST /api/ai/config/test`: Verifica conectividad y permisos reales de la clave y modelo seleccionados con mensajes de diagnóstico sanitizados.
+- **Acceso:** Exclusivo para rol `agente`.
+
+#### `POST /api/ai/assistant`
+Atiende consultas en el panel lateral derecho **Asistente de Tickets** usando contexto del rol, resumen de cola y ticket activo.
+- **Acceso:** Requiere sesión activa (`solicitante` o `agente`).
+- **Cuerpo:** `{ "message": string (1-600), "context"?: { "rol", "activeView", "queueSummary", "ticket" } }`
+- **Respuesta 200 OK:** `{ "reply": string, "origin": "gemini" | "local", "model"?: string, "fallbackNote"?: string, "suggestions"?: string[] }`
+
 ---
 
 ## 5. Datos iniciales para pruebas locales

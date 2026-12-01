@@ -15,17 +15,18 @@ flowchart LR
     Express -->|Sugerencia heurística o Gemini| AI[Proveedor de IA]
 ```
 
-### Componentes y módulos construidos
+### Componentes y módulos construidos por dominio
 | Archivo | Responsabilidad |
 |---|---|
-| [client/index.html](../client/index.html) | Plantilla base HTML5 con viewport móvil, fuentes del sistema y montaje en `#root`. |
-| [client/src/index.css](../client/src/index.css) | Sistema de diseño inspirado en Stitch: azul cobalto institucional (`#1e3a8a`, `#1d4ed8`), superficies claras (`#ffffff`, `#f8fafc`), estados de foco visibles, alertas accesibles y adaptación responsive (desde 390px móvil hasta escritorio). |
-| [client/src/api.js](../client/src/api.js) | Cliente HTTP con `fetch`, envío de cookies de sesión (`credentials: 'include'`), captura estandarizada de errores `{ mensaje, campos }` y reseteo automático de sesión ante respuestas `401`. |
-| [client/src/components/Badge.jsx](../client/src/components/Badge.jsx) | Badges de estado con texto explícito (`Abierto`, `En atención`, `Resuelto`, `Cancelado`) y badges de categoría técnica, garantizando accesibilidad sin depender exclusivamente del color. |
-| [client/src/components/LoginView.jsx](../client/src/components/LoginView.jsx) | Pantalla de inicio de sesión con validación de correo y contraseña, mensajes de error junto al campo, alertas `role="alert"` y selectores de demostración rápida para cuentas sembradas. |
-| [client/src/components/SolicitanteView.jsx](../client/src/components/SolicitanteView.jsx) | Módulo del Solicitante: formulario de registro (HU-01) con contadores de caracteres y confirmación con número HD; listado de tickets propios con filtro de estado (HU-03), detalle cronológico de eventos y acciones de edición o cancelación lógica si el ticket sigue abierto (HU-04). |
-| [client/src/components/AgenteView.jsx](../client/src/components/AgenteView.jsx) | Módulo del Agente de soporte: visualización de la cola general con filtro de estado (HU-03), toma atómica de solicitudes (HU-05), solicitud de sugerencia de categoría por IA con procedencia explícita y fallback manual (HU-06), confirmación manual de categoría y resolución del ticket (HU-05). |
-| [client/src/App.jsx](../client/src/App.jsx) | Orquestador principal de estado de sesión, cabecera institucional, cierre de sesión y enrutamiento contextual según rol (`solicitante` o `agente`). |
+| [client/index.html](../client/index.html) | Plantilla base HTML5 con viewport móvil, fuentes `Plus Jakarta Sans` y `JetBrains Mono`, y montaje en `#root`. |
+| [client/src/index.css](../client/src/index.css) | Sistema de diseño con tokens para tema claro y tema oscuro (`data-theme="dark"`), barra flotante translúcida estilo Apple, sidebar lateral, panel chatbot, guía de flujo y adaptación responsive (desde 390px móvil hasta escritorio). |
+| [client/src/shared/api/httpClient.js](../client/src/shared/api/httpClient.js) | Cliente HTTP con `fetch`, envío de cookies de sesión (`credentials: 'include'`), captura estandarizada de errores `{ mensaje, campos }` y reseteo automático de sesión ante respuestas `401`. |
+| [client/src/shared/hooks/](../client/src/shared/hooks) | Hooks transversales: `useGsapScrollEffects.js` (animaciones de scroll con GSAP `ScrollTrigger`) y `useTheme.js` (tema claro/oscuro persistente). |
+| [client/src/shared/ui/](../client/src/shared/ui) | Componentes transversales reutilizables: `WorkspaceShell.jsx`, `TicketWorkflowGuide.jsx` (`TicketWorkflowGuide` y `TicketStepProgress`), `Badge.jsx`, `TicketCard.jsx` y `TicketTimeline.jsx`. |
+| [client/src/domains/auth/](../client/src/domains/auth) | Dominio de identidad (`auth.api.js` y `LoginView.jsx`): validación de acceso, alertas `role="alert"`, toggle de contraseña/tema y selectores de demostración rápida. |
+| [client/src/domains/tickets/](../client/src/domains/tickets) | Dominio de tickets (`tickets.api.js`, `CreateTicketForm.jsx`, `SolicitanteView.jsx`, `SolicitanteTicketModal.jsx`, `AgenteView.jsx`, `AgenteTicketModal.jsx`): flujos completos HU-01, HU-03, HU-04 y HU-05 con métricas KPI y progreso visual. |
+| [client/src/domains/ai/](../client/src/domains/ai) | Dominio de IA (`ai.api.js`, `CategorySuggestionPanel.jsx`, `AiSettingsView.jsx` y `TicketAssistantPanel.jsx`): sugerencia de categoría (HU-06), gestión gráfica de API Key/modelos de Gemini y chatbot asistente contextual. |
+| [client/src/App.jsx](../client/src/App.jsx) | Orquestador principal de estado de sesión, tema, panel asistente, cierre de sesión y enrutamiento contextual según rol (`solicitante` o `agente`). |
 
 ---
 
@@ -64,11 +65,11 @@ flowchart LR
 ### Verificaciones ejecutadas en este sprint
 1. **Compilación del cliente (`npm run build`):**
    - Ejecutado: `vite build`
-   - Salida: 21 módulos transformados exitosamente en `dist/` (HTML, bundles CSS y JS minificados, 0 errores sintácticos o de importación).
+   - Salida: 2220 módulos transformados exitosamente en `dist/` (HTML, bundles CSS y JS minificados, 0 errores sintácticos o de importación).
 2. **Suite de pruebas automatizadas (`npm test`):**
    - Ejecutado: `node --env-file-if-exists=.env --test tests/**/*.test.js`
-   - Resultado: **35 pruebas unitarias y de integración superadas (0 fallos)** en 1.5 s.
-   - Incluye comprobación del servicio estático de `dist/index.html` en Express y preservación de errores JSON 404 en rutas `/api/*`.
+   - Resultado: **42 pruebas unitarias y de integración superadas (0 fallos)** en ~1.6 s.
+   - Incluye comprobación del servicio estático de `dist/index.html` en Express, preservación de errores JSON 404 en rutas `/api/*`, configuración gráfica de Gemini (`/api/ai/config*`) y asistente de tickets (`/api/ai/assistant`).
 
 ---
 
