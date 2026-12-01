@@ -2,9 +2,9 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { StatusBadge, CategoryBadge } from './Badge.jsx';
 
-export function TicketCard({ ticket, footerMeta, nextStepHint, actionLabel, onOpenDetail }) {
+export function TicketCard({ ticket, footerMeta, nextStepHint, actionLabel, emphasizeAction = false, onOpenDetail }) {
   return (
-    <article className="ticket-item" data-gsap-card>
+    <article className="ticket-item" data-status={ticket.estado} data-gsap-card>
       <div className="ticket-header">
         <span className="ticket-num">{ticket.numero}</span>
         <div className="ticket-badges">
@@ -19,7 +19,8 @@ export function TicketCard({ ticket, footerMeta, nextStepHint, actionLabel, onOp
         <span className="ticket-footer-meta">{footerMeta}</span>
         <button
           type="button"
-          className="btn-secondary btn-sm btn-with-icon"
+          className={`${emphasizeAction ? 'btn-primary' : 'btn-secondary'} btn-sm btn-with-icon`}
+          aria-label={`${actionLabel} ${ticket.numero}`}
           onClick={() => onOpenDetail(ticket.id)}
         >
           <span>{actionLabel}</span>

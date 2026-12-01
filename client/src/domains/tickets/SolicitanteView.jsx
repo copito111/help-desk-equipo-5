@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { RefreshCw, AlertTriangle } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { RefreshCw, AlertTriangle, Inbox, Plus } from 'lucide-react';
 import { TicketCard } from '../../shared/ui/TicketCard.jsx';
-import { TicketWorkflowGuide } from '../../shared/ui/TicketWorkflowGuide.jsx';
 import { ticketsApi } from './tickets.api.js';
 import { validateTicketFields } from './ticket.validation.js';
 import { CreateTicketForm } from './CreateTicketForm.jsx';
@@ -9,15 +8,15 @@ import { SolicitanteTicketModal } from './SolicitanteTicketModal.jsx';
 
 function getSolicitanteNextHint(ticket) {
   if (ticket.estado === 'abierto') {
-    return 'En espera de agente · Puedes editar o cancelar mientras siga abierto';
+    return 'Puedes editar o cancelar mientras esté abierto.';
   }
   if (ticket.estado === 'en_atencion') {
-    return 'Un agente está atendiendo tu solicitud actualmente';
+    return 'Un agente está atendiendo tu solicitud.';
   }
   if (ticket.estado === 'resuelto') {
-    return 'Caso resuelto · Revisa el historial completo en el detalle';
+    return 'Consulta el cierre en el historial.';
   }
-  return 'Solicitud cancelada · Se conserva el registro histórico';
+  return null;
 }
 
 export function SolicitanteView({
@@ -38,6 +37,7 @@ export function SolicitanteView({
   const [ticketEvents, setTicketEvents] = useState([]);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [detailError, setDetailError] = useState('');
+  const detailRequest = useRef(0);
 
   const [isEditing, setIsEditing] = useState(false);
   const [editAsunto, setEditAsunto] = useState('');
@@ -86,27 +86,43 @@ export function SolicitanteView({
     return () => {
       vigente = false;
     };
-  }, [activeTab, filtroEstado, recargaLista]);
+  }, [activeTab, filtroEstado, recargaLista, onContentReady, onQueueSummaryChange]);
 
   const faseLista =
     lista.estado === filtroEstado && lista.recarga === recargaLista ? lista.fase : 'cargando';
 
+  const applyDetail = (data) => {
+    setSelectedTicket(data.ticket);
+    setTicketEvents(data.eventos || []);
+    setEditAsunto(data.ticket.asunto);
+    setEditDescripcion(data.ticket.descripcion);
+  };
+
   const handleOpenDetail = async (ticketId) => {
+    const request = ++detailRequest.current;
     setLoadingDetail(true);
     setSelectedTicket(null);
     setIsEditing(false);
+    setEditErrors({});
     setDetailError('');
     setModalActionError('');
     try {
       const data = await ticketsApi.getDetail(ticketId);
-      setSelectedTicket(data.ticket);
-      setTicketEvents(data.eventos || []);
-      setEditAsunto(data.ticket.asunto);
-      setEditDescripcion(data.ticket.descripcion);
+      if (request === detailRequest.current) applyDetail(data);
     } catch (err) {
-      setDetailError(err.message || 'Error al consultar el detalle de la solicitud.');
+      if (request === detailRequest.current) {
+        setDetailError(err.message || 'Error al consultar el detalle de la solicitud.');
+      }
     } finally {
-      setLoadingDetail(false);
+      if (request === detailRequest.current) setLoadingDetail(false);
+    }
+  };
+
+  const refreshDetail = async (ticketId) => {
+    try {
+      applyDetail(await ticketsApi.getDetail(ticketId));
+    } catch {
+      setModalActionError('El cambio se guardó. Vuelve a abrir la solicitud para actualizar el historial.');
     }
   };
 
@@ -133,7 +149,7 @@ export function SolicitanteView({
       });
       setSelectedTicket(data.ticket);
       setIsEditing(false);
-      handleOpenDetail(selectedTicket.id);
+      await refreshDetail(data.ticket.id);
       recargarLista();
     } catch (err) {
       setModalActionError(err.message || 'Error al actualizar solicitud');
@@ -148,7 +164,7 @@ export function SolicitanteView({
     try {
       const data = await ticketsApi.cancel(selectedTicket.id);
       setSelectedTicket(data.ticket);
-      handleOpenDetail(selectedTicket.id);
+      await refreshDetail(data.ticket.id);
       recargarLista();
     } catch (err) {
       setModalActionError(err.message || 'Error al cancelar la solicitud');
@@ -165,43 +181,34 @@ export function SolicitanteView({
           <span>{detailError}</span>
         </div>
       )}
+      {loadingDetail && <p className="form-hint" role="status">Abriendo solicitud...</p>}
 
       {activeTab === 'nueva' && (
-        <>
-          <TicketWorkflowGuide rol="solicitante" />
-          <CreateTicketForm
-            onViewDetail={(ticketId) => {
-              setActiveTab('mis_tickets');
-              handleOpenDetail(ticketId);
-            }}
-          />
-        </>
+        <CreateTicketForm
+          onViewRequests={() => setActiveTab('mis_tickets')}
+          onViewDetail={(ticketId) => {
+            setFiltroEstado('');
+            recargarLista();
+            setActiveTab('mis_tickets');
+            handleOpenDetail(ticketId);
+          }}
+        />
       )}
 
       {activeTab === 'mis_tickets' && (
-        <>
-          <TicketWorkflowGuide
-            rol="solicitante"
-            activeStage={filtroEstado}
-            onFilterStage={setFiltroEstado}
-          />
-          <section aria-labelledby="mis-tickets-title" className="card" data-gsap-reveal>
-            <div className="section-header-row" style={{ marginBottom: '1.25rem' }}>
-              <div>
-                <h2 id="mis-tickets-title" className="card-title">Mis solicitudes registradas</h2>
-                <p className="card-description" style={{ marginBottom: 0 }}>
-                  Consulte el avance, estado e historial de sus requerimientos.
-                </p>
-              </div>
+        <section aria-labelledby="mis-tickets-title" className="card ticket-list-card" data-gsap-reveal>
+          <div className="ticket-list-toolbar">
+            <div>
+              <h2 id="mis-tickets-title" className="card-title">Seguimiento de solicitudes</h2>
+              {faseLista === 'lista' && <p className="form-hint">Resultados: {lista.tickets.length}</p>}
+            </div>
 
-              <div className="filter-bar" style={{ marginBottom: 0 }}>
-                <label htmlFor="filtro-estado-solicitante" className="form-label" style={{ marginBottom: 0 }}>
-                  Filtrar por estado:
-                </label>
+            <div className="ticket-list-controls">
+              <div className="filter-bar">
+                <label htmlFor="filtro-estado-solicitante" className="form-label">Estado</label>
                 <select
                   id="filtro-estado-solicitante"
                   className="form-select"
-                  style={{ width: 'auto' }}
                   value={filtroEstado}
                   onChange={(e) => setFiltroEstado(e.target.value)}
                 >
@@ -212,47 +219,56 @@ export function SolicitanteView({
                   <option value="cancelado">Cancelado</option>
                 </select>
               </div>
+              <button type="button" className="btn-primary btn-with-icon" onClick={() => setActiveTab('nueva')}>
+                <Plus size={17} aria-hidden="true" />
+                <span>Nueva solicitud</span>
+              </button>
             </div>
+          </div>
 
-            {faseLista === 'cargando' ? (
-              <p className="form-hint" role="status">Cargando solicitudes...</p>
-            ) : faseLista === 'error' ? (
-              <>
-                <div className="alert alert-error" role="alert">
-                  <AlertTriangle size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
-                  <span>No se pudieron cargar las solicitudes. Intenta de nuevo.</span>
-                </div>
-                <button type="button" className="btn-secondary btn-sm btn-with-icon" onClick={recargarLista}>
-                  <RefreshCw size={14} aria-hidden="true" />
-                  <span>Reintentar consulta</span>
+          {faseLista === 'cargando' ? (
+            <p className="form-hint" role="status">Cargando solicitudes...</p>
+          ) : faseLista === 'error' ? (
+            <>
+              <div className="alert alert-error" role="alert">
+                <AlertTriangle size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
+                <span>No se pudieron cargar las solicitudes. Intenta de nuevo.</span>
+              </div>
+              <button type="button" className="btn-secondary btn-sm btn-with-icon" onClick={recargarLista}>
+                <RefreshCw size={14} aria-hidden="true" />
+                <span>Reintentar consulta</span>
+              </button>
+            </>
+          ) : lista.tickets.length === 0 ? (
+            <div className="ticket-empty">
+              <Inbox size={23} aria-hidden="true" />
+              <p role="status">{filtroEstado ? 'No tienes solicitudes en este estado.' : 'Aún no tienes solicitudes.'}</p>
+              {filtroEstado && (
+                <button type="button" className="btn-secondary" onClick={() => setFiltroEstado('')}>
+                  Ver todos los estados
                 </button>
-              </>
-            ) : lista.tickets.length === 0 ? (
-              <div className="alert alert-info" role="status">
-                <span>No se encontraron solicitudes registradas con el filtro seleccionado.</span>
-              </div>
-            ) : (
-              <div role="feed" aria-label="Lista de mis tickets" className="tickets-feed">
-                {lista.tickets.map((t) => (
-                  <TicketCard
-                    key={t.id}
-                    ticket={t}
-                    nextStepHint={getSolicitanteNextHint(t)}
-                    footerMeta={`Registrado el ${new Date(t.creado_en).toLocaleString('es-CO')}`}
-                    actionLabel="Ver detalle e historial"
-                    onOpenDetail={handleOpenDetail}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        </>
+              )}
+            </div>
+          ) : (
+            <div aria-label="Lista de mis tickets" className="tickets-feed">
+              {lista.tickets.map((t) => (
+                <TicketCard
+                  key={t.id}
+                  ticket={t}
+                  nextStepHint={getSolicitanteNextHint(t)}
+                  footerMeta={`Registrado el ${new Date(t.creado_en).toLocaleString('es-CO')}`}
+                  actionLabel="Ver seguimiento"
+                  onOpenDetail={handleOpenDetail}
+                />
+              ))}
+            </div>
+          )}
+        </section>
       )}
 
       <SolicitanteTicketModal
         ticket={selectedTicket}
         eventos={ticketEvents}
-        loadingDetail={loadingDetail}
         isEditing={isEditing}
         editAsunto={editAsunto}
         editDescripcion={editDescripcion}
