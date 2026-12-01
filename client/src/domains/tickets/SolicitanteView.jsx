@@ -45,7 +45,7 @@ export function SolicitanteView({
   const [editErrors, setEditErrors] = useState({});
   const [isUpdating, setIsUpdating] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
-  const [modalActionError, setModalActionError] = useState('');
+  const [modalActionMessage, setModalActionMessage] = useState(null);
 
   const recargarLista = () => setRecargaLista((recarga) => recarga + 1);
 
@@ -105,7 +105,7 @@ export function SolicitanteView({
     setIsEditing(false);
     setEditErrors({});
     setDetailError('');
-    setModalActionError('');
+    setModalActionMessage(null);
     try {
       const data = await ticketsApi.getDetail(ticketId);
       if (request === detailRequest.current) applyDetail(data);
@@ -118,17 +118,20 @@ export function SolicitanteView({
     }
   };
 
-  const refreshDetail = async (ticketId) => {
+  const finishTicketAction = async (ticket, message) => {
+    setSelectedTicket(ticket);
     try {
-      applyDetail(await ticketsApi.getDetail(ticketId));
+      applyDetail(await ticketsApi.getDetail(ticket.id));
     } catch {
-      setModalActionError('El cambio se guardó. Vuelve a abrir la solicitud para actualizar el historial.');
+      message += ' Vuelve a abrir la solicitud para actualizar el historial.';
     }
+    setModalActionMessage({ type: 'success', text: message });
+    recargarLista();
   };
 
   const handleUpdateTicket = async (e) => {
     e.preventDefault();
-    setModalActionError('');
+    setModalActionMessage(null);
     const { asunto: cleanAsunto, descripcion: cleanDesc, errors, isValid } = validateTicketFields({
       asunto: editAsunto,
       descripcion: editDescripcion,
@@ -147,12 +150,10 @@ export function SolicitanteView({
         asunto: cleanAsunto,
         descripcion: cleanDesc,
       });
-      setSelectedTicket(data.ticket);
       setIsEditing(false);
-      await refreshDetail(data.ticket.id);
-      recargarLista();
+      await finishTicketAction(data.ticket, 'Cambios guardados.');
     } catch (err) {
-      setModalActionError(err.message || 'Error al actualizar solicitud');
+      setModalActionMessage({ type: 'error', text: err.message || 'No se pudieron guardar los cambios.' });
     } finally {
       setIsUpdating(false);
     }
@@ -160,14 +161,12 @@ export function SolicitanteView({
 
   const handleCancelTicket = async () => {
     setIsCancelling(true);
-    setModalActionError('');
+    setModalActionMessage(null);
     try {
       const data = await ticketsApi.cancel(selectedTicket.id);
-      setSelectedTicket(data.ticket);
-      await refreshDetail(data.ticket.id);
-      recargarLista();
+      await finishTicketAction(data.ticket, 'Solicitud cancelada.');
     } catch (err) {
-      setModalActionError(err.message || 'Error al cancelar la solicitud');
+      setModalActionMessage({ type: 'error', text: err.message || 'No se pudo cancelar la solicitud.' });
     } finally {
       setIsCancelling(false);
     }
@@ -275,10 +274,13 @@ export function SolicitanteView({
         editErrors={editErrors}
         isUpdating={isUpdating}
         isCancelling={isCancelling}
-        actionError={modalActionError}
+        actionMessage={modalActionMessage}
         onChangeEditAsunto={setEditAsunto}
         onChangeEditDescripcion={setEditDescripcion}
-        onStartEdit={() => setIsEditing(true)}
+        onStartEdit={() => {
+          setModalActionMessage(null);
+          setIsEditing(true);
+        }}
         onCancelEdit={() => setIsEditing(false)}
         onSubmitUpdate={handleUpdateTicket}
         onCancelTicket={handleCancelTicket}

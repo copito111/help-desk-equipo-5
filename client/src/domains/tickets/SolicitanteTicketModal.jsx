@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { X, Pencil, Trash2, Info, Save } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { AlertTriangle, CheckCircle2, X, Pencil, Trash2, Info, Save } from 'lucide-react';
 import { StatusBadge, CategoryBadge } from '../../shared/ui/Badge.jsx';
 import { TicketTimeline } from '../../shared/ui/TicketTimeline.jsx';
 import { TicketStepProgress } from '../../shared/ui/TicketStepProgress.jsx';
@@ -14,7 +14,7 @@ export function SolicitanteTicketModal({
   editErrors,
   isUpdating,
   isCancelling,
-  actionError,
+  actionMessage,
   onChangeEditAsunto,
   onChangeEditDescripcion,
   onStartEdit,
@@ -24,10 +24,15 @@ export function SolicitanteTicketModal({
   onClose,
 }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const feedback = useRef(null);
 
   useEffect(() => {
     setConfirmCancel(false);
-  }, [ticket?.id]);
+  }, [ticket?.id, ticket?.estado]);
+
+  useEffect(() => {
+    if (actionMessage?.type === 'success') feedback.current?.focus();
+  }, [actionMessage]);
 
   if (!ticket) return null;
 
@@ -59,9 +64,19 @@ export function SolicitanteTicketModal({
       </div>
 
       <TicketStepProgress estado={ticket.estado} />
-      {actionError && (
-        <div className="alert alert-error" role="alert">
-          <span>{actionError}</span>
+      {actionMessage && (
+        <div
+          ref={feedback}
+          tabIndex={-1}
+          className={`alert alert-${actionMessage.type}`}
+          role={actionMessage.type === 'error' ? 'alert' : 'status'}
+        >
+          {actionMessage.type === 'error' ? (
+            <AlertTriangle size={18} aria-hidden="true" />
+          ) : (
+            <CheckCircle2 size={18} aria-hidden="true" />
+          )}
+          <span>{actionMessage.text}</span>
         </div>
       )}
 
@@ -73,13 +88,15 @@ export function SolicitanteTicketModal({
             <input
               id="edit-asunto"
               type="text"
-              className="form-input"
+              className={`form-input${editErrors.asunto ? ' is-invalid' : ''}`}
               value={editAsunto}
               onChange={(e) => onChangeEditAsunto(e.target.value)}
               maxLength={120}
+              aria-invalid={!!editErrors.asunto}
+              aria-describedby={editErrors.asunto ? 'edit-error-asunto' : undefined}
               disabled={isUpdating}
             />
-            {editErrors.asunto && <span className="form-error" role="alert">{editErrors.asunto}</span>}
+            {editErrors.asunto && <span id="edit-error-asunto" className="form-error" role="alert">{editErrors.asunto}</span>}
           </div>
 
           <div className="form-group">
@@ -87,13 +104,15 @@ export function SolicitanteTicketModal({
             <textarea
               id="edit-desc"
               rows={4}
-              className="form-textarea"
+              className={`form-textarea${editErrors.descripcion ? ' is-invalid' : ''}`}
               value={editDescripcion}
               onChange={(e) => onChangeEditDescripcion(e.target.value)}
               maxLength={2000}
+              aria-invalid={!!editErrors.descripcion}
+              aria-describedby={editErrors.descripcion ? 'edit-error-desc' : undefined}
               disabled={isUpdating}
             />
-            {editErrors.descripcion && <span className="form-error" role="alert">{editErrors.descripcion}</span>}
+            {editErrors.descripcion && <span id="edit-error-desc" className="form-error" role="alert">{editErrors.descripcion}</span>}
           </div>
 
           <div className="modal-actions-row">

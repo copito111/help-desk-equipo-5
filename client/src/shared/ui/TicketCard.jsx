@@ -4,7 +4,7 @@ import { StatusBadge, CategoryBadge } from './Badge.jsx';
 
 export function TicketCard({ ticket, footerMeta, nextStepHint, actionLabel, emphasizeAction = false, onOpenDetail }) {
   return (
-    <article className="ticket-item" data-status={ticket.estado} data-gsap-card>
+    <article className="ticket-item" data-status={ticket.estado}>
       <div className="ticket-header">
         <span className="ticket-num">{ticket.numero}</span>
         <div className="ticket-badges">
