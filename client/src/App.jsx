@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Inbox,
   PlusCircle,
@@ -10,6 +10,7 @@ import { useTheme } from './shared/hooks/useTheme.js';
 import { authApi } from './domains/auth/auth.api.js';
 import { aiApi } from './domains/ai/ai.api.js';
 import { TicketAssistantPanel } from './domains/ai/TicketAssistantPanel.jsx';
+import { LandingView } from './domains/portal/LandingView.jsx';
 import { LoginView } from './domains/auth/LoginView.jsx';
 import { SolicitanteView } from './domains/tickets/SolicitanteView.jsx';
 import { AgenteView } from './domains/tickets/AgenteView.jsx';
@@ -18,6 +19,8 @@ import { WorkspaceShell } from './shared/ui/WorkspaceShell.jsx';
 export function App() {
   const { theme, toggleTheme } = useTheme();
   const [usuario, setUsuario] = useState(null);
+  const [publicScreen, setPublicScreen] = useState('portal');
+  const [showPortalWhileAuthed, setShowPortalWhileAuthed] = useState(false);
   const [loadingSession, setLoadingSession] = useState(true);
   const [aiConfig, setAiConfig] = useState(null);
   const [activeNav, setActiveNav] = useState('cola');
@@ -26,30 +29,61 @@ export function App() {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [contextTicket, setContextTicket] = useState(null);
   const [queueSummary, setQueueSummary] = useState(null);
+  const hasSessionRef = useRef(false);
 
   useEffect(() => {
+    hasSessionRef.current = Boolean(usuario);
+  }, [usuario]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [publicScreen, showPortalWhileAuthed, usuario]);
+
+  useEffect(() => {
+    let active = true;
+
     setUnauthorizedHandler(() => {
+      if (!active) return;
+      const hadSession = hasSessionRef.current;
+      hasSessionRef.current = false;
       setUsuario(null);
       setAiConfig(null);
+      setOpenTicketCount(null);
+      setAssistantOpen(false);
       setContextTicket(null);
       setQueueSummary(null);
+      setShowPortalWhileAuthed(false);
+      if (hadSession) {
+        setPublicScreen('login');
+      }
     });
 
     const checkCurrentSession = async () => {
       try {
         const data = await authApi.getMe();
-        if (data?.usuario) {
+        if (active && data?.usuario) {
+          hasSessionRef.current = true;
           setUsuario(data.usuario);
           setActiveNav(data.usuario.rol === 'solicitante' ? 'nueva' : 'cola');
         }
       } catch {
-        setUsuario(null);
+        if (active) {
+          hasSessionRef.current = false;
+          setUsuario(null);
+        }
       } finally {
-        setLoadingSession(false);
+        if (active) {
+          setLoadingSession(false);
+        }
       }
     };
 
     checkCurrentSession();
+
+    return () => {
+      active = false;
+      setUnauthorizedHandler(null);
+    };
   }, []);
 
   useEffect(() => {
@@ -71,7 +105,10 @@ export function App() {
   }, [usuario]);
 
   const handleLoginSuccess = (loggedUser) => {
+    hasSessionRef.current = true;
     setUsuario(loggedUser);
+    setShowPortalWhileAuthed(false);
+    setAssistantOpen(false);
     setActiveNav(loggedUser.rol === 'solicitante' ? 'nueva' : 'cola');
   };
 
@@ -81,11 +118,15 @@ export function App() {
     } catch (err) {
       console.warn('Error en cierre de sesión:', err.message);
     } finally {
+      hasSessionRef.current = false;
       setUsuario(null);
       setAiConfig(null);
       setOpenTicketCount(null);
+      setAssistantOpen(false);
       setContextTicket(null);
       setQueueSummary(null);
+      setShowPortalWhileAuthed(false);
+      setPublicScreen('login');
     }
   };
 
@@ -101,7 +142,36 @@ export function App() {
   }
 
   if (!usuario) {
-    return <LoginView onLoginSuccess={handleLoginSuccess} theme={theme} onToggleTheme={toggleTheme} />;
+    if (publicScreen === 'login') {
+      return (
+        <LoginView
+          onLoginSuccess={handleLoginSuccess}
+          onBackToPortal={() => setPublicScreen('portal')}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+      );
+    }
+
+    return (
+      <LandingView
+        usuario={null}
+        onGoToLogin={() => setPublicScreen('login')}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    );
+  }
+
+  if (showPortalWhileAuthed) {
+    return (
+      <LandingView
+        usuario={usuario}
+        onGoToWorkspace={() => setShowPortalWhileAuthed(false)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    );
   }
 
   const isSolicitante = usuario.rol === 'solicitante';
@@ -126,11 +196,23 @@ export function App() {
 
   const pageMeta = isSolicitante
     ? activeNav === 'mis_tickets'
-      ? { title: 'Mis solicitudes' }
-      : { title: 'Nueva solicitud' }
+      ? {
+          title: 'Mis solicitudes',
+          subtitle: 'Consulta el estado, edita solicitudes abiertas o revisa su historial cronológico',
+        }
+      : {
+          title: 'Nueva solicitud',
+          subtitle: 'Registra un incidente técnico y obtén tu referencia HD-XXXX al instante',
+        }
     : activeNav === 'ia'
-    ? { title: 'Asistente Gemini IA', subtitle: 'Administra tu API Key y modelo de clasificación desde la interfaz' }
-    : { title: 'Cola de atención' };
+    ? {
+        title: 'Asistente Gemini IA',
+        subtitle: 'Administra tu API Key y modelo de clasificación desde la interfaz',
+      }
+    : {
+        title: 'Cola de atención',
+        subtitle: 'Toma tickets abiertos, confirma categorías con IA y registra la resolución',
+      };
 
   const assistantPanel = (
     <TicketAssistantPanel
@@ -150,6 +232,7 @@ export function App() {
       navItems={navItems}
       activeNav={activeNav}
       onSelectNav={setActiveNav}
+      onOpenPortal={() => setShowPortalWhileAuthed(true)}
       pageTitle={pageMeta.title}
       pageSubtitle={pageMeta.subtitle}
       aiConfig={aiConfig}

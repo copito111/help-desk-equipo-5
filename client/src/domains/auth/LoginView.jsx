@@ -2,7 +2,10 @@ import React, { useState, useRef, useEffect } from 'react';
 import gsap from 'gsap';
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
+  Check,
+  Circle,
   Eye,
   EyeOff,
   LifeBuoy,
@@ -13,17 +16,37 @@ import {
   Moon,
 } from 'lucide-react';
 import { authApi } from './auth.api.js';
+import {
+  EMAIL_MAX_LENGTH,
+  PASSWORD_MAX_LENGTH,
+  validateLoginCredentials,
+  validateLoginEmail,
+  validateLoginPassword,
+} from './auth.validation.js';
 
-export function LoginView({ onLoginSuccess, theme, onToggleTheme }) {
+const STRENGTH_LABELS = {
+  vacia: 'Sin evaluar',
+  debil: 'Básica',
+  media: 'Intermedia',
+  fuerte: 'Fuerte',
+};
+
+export function LoginView({ onLoginSuccess, onBackToPortal, theme, onToggleTheme }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [touched, setTouched] = useState({ email: false, password: false });
   const [errors, setErrors] = useState({});
   const [generalError, setGeneralError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const loginScopeRef = useRef(null);
+  const emailInputRef = useRef(null);
+  const passwordInputRef = useRef(null);
   const isDark = theme === 'dark';
+
+  const emailCheck = validateLoginEmail(email);
+  const passwordCheck = validateLoginPassword(password);
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -31,12 +54,12 @@ export function LoginView({ onLoginSuccess, theme, onToggleTheme }) {
       const ctx = gsap.context(() => {
         gsap.fromTo(
           '[data-login-stagger]',
-          { y: 6, opacity: 0.75 },
+          { y: 12, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.24,
-            stagger: 0.035,
+            duration: 0.38,
+            stagger: 0.06,
             ease: 'power3.out',
             clearProps: 'transform,opacity',
           }
@@ -47,21 +70,48 @@ export function LoginView({ onLoginSuccess, theme, onToggleTheme }) {
     return () => mm.revert();
   }, []);
 
+  const handleEmailChange = (value) => {
+    setEmail(value);
+    setGeneralError('');
+    if (touched.email || errors.email) {
+      const check = validateLoginEmail(value);
+      setErrors((prev) => ({ ...prev, email: check.error || undefined }));
+    }
+  };
+
+  const handlePasswordChange = (value) => {
+    setPassword(value);
+    setGeneralError('');
+    if (touched.password || errors.password) {
+      const check = validateLoginPassword(value);
+      setErrors((prev) => ({ ...prev, password: check.error || undefined }));
+    }
+  };
+
+  const handleBlur = (field) => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    if (field === 'email') {
+      const check = validateLoginEmail(email);
+      setErrors((prev) => ({ ...prev, email: check.error || undefined }));
+    } else if (field === 'password') {
+      const check = validateLoginPassword(password);
+      setErrors((prev) => ({ ...prev, password: check.error || undefined }));
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setGeneralError('');
-    const newErrors = {};
+    setTouched({ email: true, password: true });
 
-    const cleanEmail = email.trim();
-    if (!cleanEmail) {
-      newErrors.email = 'El correo electrónico es obligatorio';
-    }
-    if (!password) {
-      newErrors.password = 'La contraseña es obligatoria';
-    }
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
+    const validation = validateLoginCredentials({ email, password });
+    if (!validation.isValid) {
+      setErrors(validation.errors);
+      if (validation.errors.email) {
+        emailInputRef.current?.focus();
+      } else if (validation.errors.password) {
+        passwordInputRef.current?.focus();
+      }
       return;
     }
 
@@ -69,7 +119,7 @@ export function LoginView({ onLoginSuccess, theme, onToggleTheme }) {
     setIsSubmitting(true);
 
     try {
-      const data = await authApi.login(cleanEmail, password);
+      const data = await authApi.login(validation.cleanEmail, password);
       if (data?.usuario) {
         onLoginSuccess(data.usuario);
       }
@@ -87,27 +137,39 @@ export function LoginView({ onLoginSuccess, theme, onToggleTheme }) {
   const handleSelectDemo = (demoEmail) => {
     setEmail(demoEmail);
     setPassword('DemoPass123!');
+    setTouched({ email: true, password: true });
     setErrors({});
     setGeneralError('');
   };
 
   return (
-    <div ref={loginScopeRef} className="login-page">
-      <header className="floating-topbar login-floating-bar" role="banner">
-        <div className="floating-topbar-inner">
+    <div ref={loginScopeRef} className="login-page login-page-enhanced">
+      <header className="portal-navbar is-scrolled" role="banner">
+        <div className="portal-navbar-inner">
           <div className="topbar-left">
+            {typeof onBackToPortal === 'function' && (
+              <button
+                type="button"
+                className="btn-secondary btn-with-icon login-back-btn"
+                onClick={onBackToPortal}
+              >
+                <ArrowLeft size={15} aria-hidden="true" />
+                <span>Portal</span>
+              </button>
+            )}
             <div className="sidebar-brand-mark" aria-hidden="true">
               <LifeBuoy size={18} strokeWidth={2.2} />
             </div>
-            <div>
-              <span className="brand-title-dark">Help Desk con IA</span>
-              <span className="brand-subtitle-dark">Equipo 5 · Mesa de soporte</span>
+            <div className="portal-brand-copy">
+              <strong>Help Desk con IA</strong>
+              <span>Equipo 5 · Acceso seguro</span>
             </div>
           </div>
+
           <div className="topbar-right">
             <span className="topbar-ai-pill is-gemini">
               <Sparkles size={14} aria-hidden="true" />
-              <span>Asistencia inteligente</span>
+              <span>Sesión httpOnly</span>
             </span>
             {typeof onToggleTheme === 'function' && (
               <button
@@ -124,45 +186,57 @@ export function LoginView({ onLoginSuccess, theme, onToggleTheme }) {
         </div>
       </header>
 
-      <main className="login-main" role="main">
-        <div className="login-grid">
-          <section className="login-showcase" data-login-stagger aria-label="Descripción de la plataforma">
-            <h1 className="showcase-title">
-              Soporte técnico, paso a paso.
-            </h1>
-            <p className="showcase-lead">
-              Registra una solicitud y sigue su avance hasta que el equipo de soporte la resuelva.
-            </p>
+      <main className="login-main login-main-enhanced" role="main">
+        <div className="login-grid login-grid-enhanced">
+          <section className="login-visual-panel" data-login-stagger aria-label="Descripción de la plataforma">
+            <div className="login-banner-frame">
+              <img
+                src="/images/hero-banner.jpg"
+                alt="Centro de soporte técnico de Help Desk con IA"
+                className="login-banner-img"
+              />
+              <div className="login-banner-overlay" />
+              <div className="login-banner-caption">
+                <span className="portal-status-badge">Acceso verificado por rol</span>
+                <h1 className="showcase-title">Soporte técnico ordenado, verificable y asistido por IA.</h1>
+                <p className="showcase-lead">
+                  Ingresa con tu cuenta provisionada para registrar incidentes o gestionar la cola de atención en PostgreSQL.
+                </p>
+              </div>
+            </div>
+
             <div className="showcase-points">
               <div className="showcase-point">
                 <Clock size={18} aria-hidden="true" />
                 <div>
-                  <strong>Seguimiento e historial</strong>
-                  <span>Consulta el estado de tu ticket y sus cambios.</span>
+                  <strong>Seguimiento cronológico</strong>
+                  <span>Cada ticket registra creación, edición, asignación, categoría y cierre.</span>
                 </div>
               </div>
               <div className="showcase-point">
                 <Sparkles size={18} aria-hidden="true" />
                 <div>
-                  <strong>Categorías con ayuda de IA</strong>
-                  <span>La IA sugiere una categoría y el agente la confirma.</span>
+                  <strong>IA con validación humana</strong>
+                  <span>Sugiere categoría bajo demanda manteniendo siempre el selector manual.</span>
                 </div>
               </div>
               <div className="showcase-point">
                 <ShieldCheck size={18} aria-hidden="true" />
                 <div>
-                  <strong>Acceso por rol</strong>
-                  <span>Los solicitantes consultan sus tickets y los agentes gestionan la cola.</span>
+                  <strong>Validación estricta de credenciales</strong>
+                  <span>Verifica rango, formato, ausencia de espacios y composición antes del envío.</span>
                 </div>
               </div>
             </div>
           </section>
 
-          <div className="card login-card" data-login-stagger>
-            <h2 className="card-title">Iniciar sesión</h2>
-            <p className="card-description">
-              Accede con tu cuenta de la mesa de ayuda.
-            </p>
+          <div className="card login-card login-card-enhanced" data-login-stagger>
+            <div className="login-card-head">
+              <h2 className="card-title">Iniciar sesión</h2>
+              <p className="card-description">
+                Completa tus credenciales. Las reglas de formato se verifican en tiempo real.
+              </p>
+            </div>
 
             {generalError && (
               <div className="alert alert-error" role="alert">
@@ -171,45 +245,82 @@ export function LoginView({ onLoginSuccess, theme, onToggleTheme }) {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="form-col" noValidate>
+            <form onSubmit={handleSubmit} className="form-col" noValidate aria-busy={isSubmitting}>
               <div className="form-group">
-                <label htmlFor="login-email" className="form-label">
-                  Correo electrónico
-                </label>
+                <div className="field-label-row">
+                  <label htmlFor="login-email" className="form-label">
+                    Correo electrónico
+                  </label>
+                  <span className="counter-text">
+                    {email.length} / {EMAIL_MAX_LENGTH}
+                  </span>
+                </div>
                 <input
                   id="login-email"
+                  ref={emailInputRef}
                   type="email"
-                  className={`form-input ${errors.email ? 'is-invalid' : ''}`}
+                  maxLength={EMAIL_MAX_LENGTH}
+                  className={`form-input ${errors.email ? 'is-invalid' : touched.email && emailCheck.isValid ? 'is-valid' : ''}`}
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="ejemplo@helpdesk.test"
-                  aria-describedby={errors.email ? 'error-email' : undefined}
+                  onChange={(e) => handleEmailChange(e.target.value)}
+                  onBlur={() => handleBlur('email')}
+                  placeholder="usuario@helpdesk.test"
+                  aria-describedby={errors.email ? 'error-email email-rules' : 'email-rules'}
                   aria-invalid={!!errors.email}
                   disabled={isSubmitting}
                   autoComplete="username"
+                  required
                 />
                 {errors.email && (
                   <span id="error-email" className="form-error" role="alert">
                     {errors.email}
                   </span>
                 )}
+                <ul id="email-rules" className="validation-checklist" aria-label="Reglas del correo electrónico">
+                  {emailCheck.rules.map((rule) => (
+                    <li
+                      key={rule.id}
+                      className={`validation-rule-item ${
+                        rule.passed ? 'is-ok' : touched.email || email.length > 0 ? 'is-pending' : ''
+                      }`}
+                    >
+                      {rule.passed ? (
+                        <Check size={13} aria-hidden="true" />
+                      ) : (
+                        <Circle size={11} aria-hidden="true" />
+                      )}
+                      <span className="sr-only">{rule.passed ? 'Cumplida: ' : 'Pendiente: '}</span>
+                      <span>{rule.label}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               <div className="form-group">
-                <label htmlFor="login-password" className="form-label">
-                  Contraseña
-                </label>
+                <div className="field-label-row">
+                  <label htmlFor="login-password" className="form-label">
+                    Contraseña
+                  </label>
+                  <span className="counter-text">
+                    {password.length} / {PASSWORD_MAX_LENGTH} · {STRENGTH_LABELS[passwordCheck.strength]}
+                  </span>
+                </div>
                 <div className="input-with-action">
                   <input
                     id="login-password"
+                    ref={passwordInputRef}
                     type={showPassword ? 'text' : 'password'}
-                    className={`form-input ${errors.password ? 'is-invalid' : ''}`}
+                    maxLength={PASSWORD_MAX_LENGTH}
+                    className={`form-input ${errors.password ? 'is-invalid' : touched.password && passwordCheck.isValid ? 'is-valid' : ''}`}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    aria-describedby={errors.password ? 'error-password' : undefined}
+                    onChange={(e) => handlePasswordChange(e.target.value)}
+                    onBlur={() => handleBlur('password')}
+                    placeholder="Mínimo 8 caracteres (Aa1!)"
+                    aria-describedby={errors.password ? 'error-password password-rules' : 'password-rules'}
                     aria-invalid={!!errors.password}
                     disabled={isSubmitting}
                     autoComplete="current-password"
+                    required
                   />
                   <button
                     type="button"
@@ -220,11 +331,37 @@ export function LoginView({ onLoginSuccess, theme, onToggleTheme }) {
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
+
+                <div className="password-strength-meter" data-strength={passwordCheck.strength} aria-hidden="true">
+                  <span className="strength-seg" />
+                  <span className="strength-seg" />
+                  <span className="strength-seg" />
+                </div>
+
                 {errors.password && (
                   <span id="error-password" className="form-error" role="alert">
                     {errors.password}
                   </span>
                 )}
+
+                <ul id="password-rules" className="validation-checklist" aria-label="Reglas de la contraseña">
+                  {passwordCheck.rules.map((rule) => (
+                    <li
+                      key={rule.id}
+                      className={`validation-rule-item ${
+                        rule.passed ? 'is-ok' : touched.password || password.length > 0 ? 'is-pending' : ''
+                      }`}
+                    >
+                      {rule.passed ? (
+                        <Check size={13} aria-hidden="true" />
+                      ) : (
+                        <Circle size={11} aria-hidden="true" />
+                      )}
+                      <span className="sr-only">{rule.passed ? 'Cumplida: ' : 'Pendiente: '}</span>
+                      <span>{rule.label}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               <button
@@ -233,13 +370,13 @@ export function LoginView({ onLoginSuccess, theme, onToggleTheme }) {
                 disabled={isSubmitting}
                 style={{ justifyContent: 'center' }}
               >
-                <span>{isSubmitting ? 'Iniciando sesión...' : 'Ingresar'}</span>
+                <span>{isSubmitting ? 'Iniciando sesión...' : 'Ingresar a la plataforma'}</span>
                 <ArrowRight size={16} aria-hidden="true" />
               </button>
             </form>
 
             <div className="demo-pills">
-              <p className="form-hint" style={{ fontWeight: 600 }}>Cuentas de demostración:</p>
+              <p className="form-hint" style={{ fontWeight: 600 }}>Cuentas de demostración (formación):</p>
               <button
                 type="button"
                 className="demo-pill-btn"

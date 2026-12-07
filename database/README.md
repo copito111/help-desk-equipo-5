@@ -48,6 +48,6 @@ psql -U postgres -d helpdesk_db -f database/03_queries_verificacion.sql
 
 ## Documentación y MER asociados
 
-- [Modelo de datos y diccionario PostgreSQL (Sprint 2)](../docs/sprint-2/modelo-datos-postgresql.md)
-- [MER físico PostgreSQL en PNG](../docs/sprint-2/MER-help-desk-postgresql.png)
+- [Modelo de datos y diccionario PostgreSQL (Sprint 2)](../docs/sprint-2/base-de-datos/modelo-datos-postgresql.md)
+- [MER físico PostgreSQL en PNG](../docs/sprint-2/base-de-datos/MER-help-desk-postgresql.png)
 - [MER conceptual/lógico en PNG (Sprint 1)](../docs/sprint-1/diagramas-generales/09-Entidad-relacion.png) y [editable Draw.io](../docs/sprint-1/diagramas-generales/09-Entidad-relacion.drawio)

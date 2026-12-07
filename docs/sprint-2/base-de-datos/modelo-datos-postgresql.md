@@ -8,7 +8,7 @@ Especificación física de la base de datos relacional en **PostgreSQL** para el
 
 ![Modelo Entidad-Relación físico en PostgreSQL](MER-help-desk-postgresql.png)
 
-> También disponible el diagrama editable del Sprint 1 en [09-Entidad-relacion.drawio](../sprint-1/diagramas-generales/09-Entidad-relacion.drawio) y su versión visual en [09-Entidad-relacion.png](../sprint-1/diagramas-generales/09-Entidad-relacion.png).
+> También disponible el diagrama editable del Sprint 1 en [09-Entidad-relacion.drawio](../../sprint-1/diagramas-generales/09-Entidad-relacion.drawio) y su versión visual en [09-Entidad-relacion.png](../../sprint-1/diagramas-generales/09-Entidad-relacion.png).
 
 ### Relaciones y cardinalidades
 
@@ -136,5 +136,5 @@ Todas las llaves foráneas del esquema cuentan con índice (verificado en `datab
 
 ## 6. Scripts y ejecución reproducible
 
-- Migraciones incrementales de la API: [`server/shared/db/migrations/`](../../server/shared/db/migrations/) (`001`, `002`, `003`).
-- Scripts consolidados para `psql` / `pgAdmin 4`: [`database/README.md`](../../database/README.md) (`01_schema_completo.sql`, `02_seed_demo.sql`, `03_queries_verificacion.sql`).
+- Migraciones incrementales de la API: [`server/shared/db/migrations/`](../../../server/shared/db/migrations/) (`001`, `002`, `003`).
+- Scripts consolidados para `psql` / `pgAdmin 4`: [`database/README.md`](../../../database/README.md) (`01_schema_completo.sql`, `02_seed_demo.sql`, `03_queries_verificacion.sql`).
