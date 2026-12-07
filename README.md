@@ -17,7 +17,14 @@ Toda la documentación y entregables del proyecto se encuentran centralizados en
 - [02 · Product Backlog con 42 historias y 42 casos ilustrados](docs/sprint-1/02-Backlog-y-casos-de-uso.docx)
 - [03 · Diseño técnico, prototipo y matriz de evidencias](docs/sprint-1/03-Diseno-y-evidencias.docx)
 - [04 · Carpeta de 42 diagramas individuales de casos de uso (CU-01 a CU-42)](docs/sprint-1/casos-de-uso/README.md)
-- [05 · Carpeta de diagramas generales de arquitectura y dominio](docs/sprint-1/diagramas-generales/README.md)
+- [05 · Carpeta de diagramas generales de arquitectura y dominio (incluye MER en PNG)](docs/sprint-1/diagramas-generales/README.md)
+
+## Base de datos PostgreSQL y entregables del Sprint 2
+
+- [Carpeta de entregables del Sprint 2](docs/sprint-2/README.md)
+- [Modelo de datos y diccionario PostgreSQL](docs/sprint-2/modelo-datos-postgresql.md)
+- [Diagrama MER físico PostgreSQL (PNG)](docs/sprint-2/MER-help-desk-postgresql.png)
+- [Scripts SQL consolidados para psql / pgAdmin 4](database/README.md) (`01_schema_completo.sql`, `02_seed_demo.sql` y `03_queries_verificacion.sql`)
 
 ## Referencias técnicas
 
