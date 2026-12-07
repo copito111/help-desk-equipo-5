@@ -14,7 +14,8 @@ Proyecto de formación de **Camilo Andrés Tamayo Durán**. Sistema integral de 
 ## Documentación principal y trazabilidad de entregas
 
 - **[Documentación del uso de Inteligencia Artificial (DOCUMENTACION_IA.md)](DOCUMENTACION_IA.md):** Bitácora completa con fechas, herramientas, prompts sanitizados, resultados aceptados/modificados/descartados, errores corregidos, reflexión y matriz de cumplimiento de entregables.
-- **Especificaciones técnicas:** [SRS](docs/srs.md) · [Product Backlog (42 HU/CU)](docs/backlog.md) · [Arquitectura y modelos](docs/arquitectura.md) · [API REST y contratos](docs/api.md) · [Ficha de contexto v0.4](docs/contexto.md).
+- **Especificaciones técnicas (v1.1):** [SRS con 88 imágenes (42 HU + 42 CU + 4 generales)](docs/srs.md) · [Product Backlog con 84 imágenes (42 HU + 42 CU)](docs/backlog.md) · [Word SRS](docs/sprint-1/01-SRS.docx) · [Word Backlog](docs/sprint-1/02-Backlog-y-casos-de-uso.docx) · [Word Diseño y evidencias](docs/sprint-1/03-Diseno-y-evidencias.docx) · [Arquitectura y modelos](docs/arquitectura.md) · [API REST y contratos](docs/api.md) · [Ficha de contexto](docs/contexto.md).
+- **Colecciones visuales del Sprint 1:** [42 fichas de Historias de Usuario en PNG](docs/sprint-1/historias-de-usuario/README.md) · [42 diagramas de Casos de Uso (`.drawio` + PNG)](docs/sprint-1/casos-de-uso/README.md) · [Diagramas generales (`.drawio` + PNG)](docs/sprint-1/diagramas-generales/README.md).
 - **Base de datos PostgreSQL:** [Scripts consolidados (`database/`)](database/README.md) · [Diccionario de datos PostgreSQL](docs/sprint-2/base-de-datos/modelo-datos-postgresql.md) · [Diagrama MER físico en PNG](docs/sprint-2/base-de-datos/MER-help-desk-postgresql.png).
 - **Diseño UI y Penpot MCP:** [Sistema de diseño y validaciones](docs/sprint-3/diseno-ui/sistema-diseno-y-validaciones.md) · [Guía Penpot MCP](docs/sprint-3/diseno-ui/penpot-mcp-diseno.md) · [Galería de pantallas reales](docs/sprint-3/evidencias-interfaz/README.md).
 - **Pruebas y despliegue:** [Matriz de pruebas y errores corregidos](docs/sprint-4/pruebas/matriz-pruebas-y-resultados.md) · [Guía de despliegue y credenciales demo](docs/sprint-4/despliegue/guia-despliegue-y-evidencias.md) · [Colección Postman](postman/help-desk.postman_collection.json).
@@ -52,7 +53,7 @@ Consulta la [guía de despliegue y evaluación](docs/sprint-4/despliegue/guia-de
 | `QA` | Recibir por pull request los cambios de `develop` listos para probar, validar criterios y guardar evidencias. |
 | `main` | Conservar la entrega verificada mediante el PR final desde `QA` y servir como portada principal del repositorio. |
 
-**Trazabilidad de releases:** `v0.3.0` (línea base QA PR #11) → `v0.4.0` (consolidación PostgreSQL y MER en PNG) → `v1.0.0` (rediseño frontend con portada/parallax/login validado, carpetas de Sprints 1–4, Penpot MCP, `DOCUMENTACION_IA.md` y promoción `QA → main`).
+**Trazabilidad de releases:** `v0.3.0` (línea base QA PR #11) → `v0.4.0` (consolidación PostgreSQL y MER en PNG) → `v1.0.0` (rediseño frontend con portada/parallax/login validado, carpetas de Sprints 1–4, Penpot MCP, `DOCUMENTACION_IA.md` y promoción `QA → main`) → `v1.1.0` (actualización integral de SRS, Backlog y Diseño en Markdown y Word con las 42 imágenes de HU, 42 diagramas PNG de CU, MER PostgreSQL y capturas del nuevo frontend).
 
 ## Primer mensaje para el agente de Antigravity
 
