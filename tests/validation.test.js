@@ -4,6 +4,9 @@ import {
   validateLoginEmail,
   validateLoginPassword,
   validateLoginCredentials,
+  validateRegisterName,
+  validateConfirmPassword,
+  validateRegistrationForm,
 } from '../client/src/domains/auth/auth.validation.js';
 import { validateTicketFields } from '../client/src/domains/tickets/ticket.validation.js';
 
@@ -86,5 +89,45 @@ describe('Validaciones de acceso (Login) y formularios (HU-01, HU-02, HU-14)', (
     assert.equal(ok.isValid, true);
     assert.equal(ok.asunto, 'Fallo Wi-Fi');
     assert.equal(ok.descripcion, 'Sin conexión');
+  });
+
+  it('validateRegisterName rechaza vacíos, cortos, números, símbolos y dobles espacios', () => {
+    assert.equal(validateRegisterName('').isValid, false);
+    assert.equal(validateRegisterName('   ').isValid, false);
+    assert.equal(validateRegisterName('Ab').isValid, false);
+    assert.equal(validateRegisterName('Laura 123').isValid, false);
+    assert.equal(validateRegisterName('Laura  Gómez').isValid, false);
+    assert.equal(validateRegisterName('Laura <script>').isValid, false);
+    const valid = validateRegisterName('  Laura Gómez-Pérez  ');
+    assert.equal(valid.isValid, true);
+    assert.equal(valid.cleanValue, 'Laura Gómez-Pérez');
+  });
+
+  it('validateConfirmPassword y validateRegistrationForm validan coincidencia y campos integrales', () => {
+    assert.equal(validateConfirmPassword('', 'DemoPass123!').isValid, false);
+    assert.equal(validateConfirmPassword('OtraPass123!', 'DemoPass123!').isValid, false);
+    assert.equal(validateConfirmPassword('DemoPass123!', 'DemoPass123!').isValid, true);
+
+    const bad = validateRegistrationForm({
+      nombre: 'Ana 99',
+      email: 'invalido',
+      password: '123',
+      confirmPassword: '456',
+    });
+    assert.equal(bad.isValid, false);
+    assert.ok(bad.errors.nombre);
+    assert.ok(bad.errors.email);
+    assert.ok(bad.errors.password);
+    assert.ok(bad.errors.confirmPassword);
+
+    const good = validateRegistrationForm({
+      nombre: '  Laura Gómez  ',
+      email: 'Laura.Gomez@HelpDesk.Test',
+      password: 'ClaveSegura1!',
+      confirmPassword: 'ClaveSegura1!',
+    });
+    assert.equal(good.isValid, true);
+    assert.equal(good.cleanData.nombre, 'Laura Gómez');
+    assert.equal(good.cleanData.email, 'laura.gomez@helpdesk.test');
   });
 });

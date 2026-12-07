@@ -6,8 +6,8 @@ Proyecto de formación de **Camilo Andrés Tamayo Durán**. Sistema integral de 
 | --- | --- | --- | --- |
 | **Sprint 1** | Problema, usuarios, requisitos (`RF-01..RF-48`, `RNF-01..RNF-12`), backlog (42 HU/CU), arquitectura, MER, diagramas y prototipo | [docs/sprint-1/](docs/sprint-1/README.md) | [docs/sprint-1.md](docs/sprint-1.md) |
 | **Sprint 2** | Base de datos PostgreSQL (5 tablas, 12 índices, trigger, 3 vistas), MER PNG, API REST, autenticación `httpOnly`, permisos y CRUD | [docs/sprint-2/](docs/sprint-2/README.md) | [docs/sprint-2.md](docs/sprint-2.md) |
-| **Sprint 3** | Portada principal con banner y parallax GSAP, navegación superior por módulos, login con validaciones estrictas, tema claro/oscuro, Penpot MCP e integración React | [docs/sprint-3/](docs/sprint-3/README.md) | [docs/sprint-3.md](docs/sprint-3.md) |
-| **Sprint 4** | Matriz de pruebas funcionales/integración (56 pruebas automatizadas), evidencias E2E en escritorio/móvil, despliegue y sustentación | [docs/sprint-4/](docs/sprint-4/README.md) | [docs/sprint-4.md](docs/sprint-4.md) |
+| **Sprint 3** | Portada principal con banner y parallax GSAP, navegación superior por módulos, acceso con **Iniciar sesión / Crear cuenta** y validaciones estrictas, tema claro/oscuro, Penpot MCP e integración React | [docs/sprint-3/](docs/sprint-3/README.md) | [docs/sprint-3.md](docs/sprint-3.md) |
+| **Sprint 4** | Matriz de pruebas funcionales/integración (**62 pruebas automatizadas**), evidencias E2E en escritorio/móvil, despliegue y sustentación | [docs/sprint-4/](docs/sprint-4/README.md) | [docs/sprint-4.md](docs/sprint-4.md) |
 
 ---
 
@@ -35,7 +35,7 @@ npm run build
 npm start
 ```
 
-Abre `http://127.0.0.1:3000` en tu navegador. Para ejecutar todas las pruebas automatizadas (56 pruebas contra PostgreSQL y validaciones):
+Abre `http://127.0.0.1:3000` en tu navegador (puedes ingresar con las cuentas demo o registrar una nueva cuenta de Solicitante desde **Crear cuenta**). Para ejecutar todas las pruebas automatizadas (**62 pruebas**: 52 contra PostgreSQL y 10 unitarias de validaciones):
 
 ```sh
 npm test
@@ -53,7 +53,7 @@ Consulta la [guía de despliegue y evaluación](docs/sprint-4/despliegue/guia-de
 | `QA` | Recibir por pull request los cambios de `develop` listos para probar, validar criterios y guardar evidencias. |
 | `main` | Conservar la entrega verificada mediante el PR final desde `QA` y servir como portada principal del repositorio. |
 
-**Trazabilidad de releases:** `v0.3.0` (línea base QA PR #11) → `v0.4.0` (consolidación PostgreSQL y MER en PNG) → `v1.0.0` (rediseño frontend con portada/parallax/login validado, carpetas de Sprints 1–4, Penpot MCP, `DOCUMENTACION_IA.md` y promoción `QA → main`) → `v1.1.0` (actualización integral de SRS, Backlog y Diseño en Markdown y Word con las 42 imágenes de HU, 42 diagramas PNG de CU, MER PostgreSQL y capturas del nuevo frontend).
+**Trazabilidad de releases:** `v0.3.0` (línea base QA PR #11) → `v0.4.0` (consolidación PostgreSQL y MER en PNG) → `v1.0.0` (rediseño frontend, carpetas Sprints 1–4, Penpot MCP, `DOCUMENTACION_IA.md` y promoción `QA → main`) → `v1.1.0` (SRS, Backlog y Diseño con 42 imágenes HU + 42 diagramas PNG de CU) → `v1.2.0` (registro público de cuentas Solicitante `POST /api/auth/register` con validaciones estrictas, rate limiting y **62/62 pruebas**).
 
 ## Primer mensaje para el agente de Antigravity
 

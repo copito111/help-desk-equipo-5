@@ -1161,4 +1161,124 @@ describe('Backend Sprint 2 - Help Desk con IA', () => {
       assert.equal(unindexedFkRes.rows.length, 0);
     });
   });
+
+  describe('Registro público de cuenta (POST /api/auth/register)', () => {
+    beforeEach(() => {
+      resetRateLimits();
+    });
+
+    it('Rechaza datos inválidos con 400 y mapa detallado de campos', async () => {
+      const res = await fetch(`${baseUrl}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: 'Carlos 123',
+          email: 'correo malo',
+          password: 'debil',
+          confirmPassword: 'otra',
+        }),
+      });
+      assert.equal(res.status, 400);
+      const data = await res.json();
+      assert.ok(data.campos?.nombre);
+      assert.ok(data.campos?.email);
+      assert.ok(data.campos?.password);
+      assert.ok(data.campos?.confirmPassword);
+    });
+
+    it('Crea cuenta de solicitante (ignora rol agente), establece cookie httpOnly y permite operar', async () => {
+      const res = await fetch(`${baseUrl}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: '  Laura Gómez Pérez  ',
+          email: 'Laura.Nueva@HelpDesk.Test',
+          password: 'ClaveSegura1!',
+          confirmPassword: 'ClaveSegura1!',
+          rol: 'agente', // Intento de escalada de privilegios: debe ignorarse
+        }),
+      });
+      assert.equal(res.status, 201);
+      const setCookie = res.headers.get('set-cookie') || '';
+      assert.match(setCookie, /hd_session=/);
+      assert.match(setCookie, /HttpOnly/i);
+
+      const data = await res.json();
+      assert.equal(data.usuario.nombre, 'Laura Gómez Pérez');
+      assert.equal(data.usuario.email, 'laura.nueva@helpdesk.test');
+      assert.equal(data.usuario.rol, 'solicitante');
+
+      const cookie = setCookie.split(';')[0];
+      const meRes = await fetch(`${baseUrl}/api/auth/me`, { headers: { Cookie: cookie } });
+      assert.equal(meRes.status, 200);
+      const meData = await meRes.json();
+      assert.equal(meData.usuario.email, 'laura.nueva@helpdesk.test');
+
+      // La cuenta recién registrada puede crear su propio ticket inmediatamente
+      const ticketRes = await fetch(`${baseUrl}/api/tickets`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookie },
+        body: JSON.stringify({
+          asunto: 'Solicitud desde cuenta recién creada',
+          descripcion: 'Verificación de flujo completo tras auto-registro.',
+        }),
+      });
+      assert.equal(ticketRes.status, 201);
+    });
+
+    it('Rechaza correo duplicado con 409 Conflict y permite login con la cuenta registrada', async () => {
+      const dupRes = await fetch(`${baseUrl}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: 'Laura Duplicada',
+          email: 'laura.nueva@helpdesk.test',
+          password: 'ClaveSegura1!',
+          confirmPassword: 'ClaveSegura1!',
+        }),
+      });
+      assert.equal(dupRes.status, 409);
+      const dupData = await dupRes.json();
+      assert.ok(dupData.campos?.email);
+
+      const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'laura.nueva@helpdesk.test',
+          password: 'ClaveSegura1!',
+        }),
+      });
+      assert.equal(loginRes.status, 200);
+      const loginData = await loginRes.json();
+      assert.equal(loginData.usuario.rol, 'solicitante');
+    });
+
+    it('Aplica rate limiting de registro (429 tras 10 intentos desde la misma IP)', async () => {
+      for (let i = 0; i < 10; i++) {
+        await fetch(`${baseUrl}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nombre: 'Prueba Limite',
+            email: 'solicitante@helpdesk.test',
+            password: 'ClaveSegura1!',
+            confirmPassword: 'ClaveSegura1!',
+          }),
+        });
+      }
+
+      const blocked = await fetch(`${baseUrl}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: 'Prueba Bloqueada',
+          email: 'bloqueada@helpdesk.test',
+          password: 'ClaveSegura1!',
+          confirmPassword: 'ClaveSegura1!',
+        }),
+      });
+      assert.equal(blocked.status, 429);
+    });
+  });
 });
