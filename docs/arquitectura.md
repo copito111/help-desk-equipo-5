@@ -63,7 +63,11 @@ erDiagram
     }
 ```
 
-El identificador público del ticket se deriva del ID con el prefijo `HD-`. Su unicidad depende de la clave primaria. `agente_id` y `categoria` pueden quedar vacíos mientras el ticket esté abierto. La cancelación conserva el historial. La tabla `configuracion_ia` (`002_ai_config.sql`) almacena un único registro (`id = 1`) con el proveedor activo (`local` o `gemini`), el modelo seleccionado y la clave API cifrada de forma segura en servidor (`api_key_encrypted`), exponiendo únicamente su máscara (`api_key_masked`).
+El identificador público del ticket se deriva del ID con el prefijo `HD-` mediante la función `fn_ticket_numero(id)`. Su unicidad depende de la clave primaria. `agente_id` y `categoria` pueden quedar vacíos mientras el ticket esté abierto. La cancelación conserva el historial. La tabla `configuracion_ia` (`002_ai_config.sql`) almacena un único registro (`id = 1`) con el proveedor activo (`local` o `gemini`), el modelo seleccionado y la clave API cifrada de forma segura en servidor (`api_key_encrypted`), exponiendo únicamente su máscara (`api_key_masked`). La migración `003_database_hardening_and_views.sql` añade restricciones `CHECK` de consistencia, cobertura total de 12 índices, el trigger `trg_tickets_actualizado_en` y las vistas operativas (`vw_tickets_detalle`, `vw_resumen_cola` y `vw_historial_tickets`).
+
+- [Diagrama MER conceptual en PNG (Sprint 1)](sprint-1/diagramas-generales/09-Entidad-relacion.png)
+- [Diagrama MER físico PostgreSQL en PNG (Sprint 2)](sprint-2/MER-help-desk-postgresql.png)
+- [Diccionario completo de datos PostgreSQL](sprint-2/modelo-datos-postgresql.md) y [scripts SQL consolidados](../database/README.md)
 
 ## Casos de uso
 

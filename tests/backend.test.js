@@ -1062,4 +1062,103 @@ describe('Backend Sprint 2 - Help Desk con IA', () => {
       assert.match(agData.reply, /red/i);
     });
   });
+
+  describe('Base de datos PostgreSQL: integridad, índices, trigger y vistas (Sprint 2)', () => {
+    it('runMigrations es idempotente al ejecutarse nuevamente sobre el mismo esquema', async () => {
+      await assert.doesNotReject(async () => {
+        await runMigrations(testPool, testSchema);
+      });
+    });
+
+    it('Restricciones CHECK bloquean datos inconsistentes en tickets y eventos_ticket', async () => {
+      const userRes = await testPool.query(
+        `SELECT id FROM usuarios WHERE email = 'solicitante@helpdesk.test'`
+      );
+      const solId = userRes.rows[0].id;
+
+      await assert.rejects(
+        () =>
+          testPool.query(
+            `INSERT INTO tickets (solicitante_id, asunto, descripcion, estado)
+             VALUES ($1, '   ', 'Descripción válida', 'abierto')`,
+            [solId]
+          ),
+        { code: '23514' }
+      );
+
+      await assert.rejects(
+        () =>
+          testPool.query(
+            `INSERT INTO tickets (solicitante_id, agente_id, asunto, descripcion, estado)
+             VALUES ($1, NULL, 'Ticket sin agente', 'No debería permitirse en atención', 'en_atencion')`,
+            [solId]
+          ),
+        { code: '23514' }
+      );
+
+      const ticketRes = await testPool.query(
+        `SELECT id FROM tickets ORDER BY id ASC LIMIT 1`
+      );
+      await assert.rejects(
+        () =>
+          testPool.query(
+            `INSERT INTO eventos_ticket (ticket_id, actor_id, accion, detalle)
+             VALUES ($1, $2, 'accion_no_permitida', 'Prueba de catálogo')`,
+            [ticketRes.rows[0].id, solId]
+          ),
+        { code: '23514' }
+      );
+    });
+
+    it('fn_ticket_numero formatea HD-XXXX sin truncar IDs de 5+ dígitos y trg_tickets_actualizado_en actualiza la marca temporal', async () => {
+      const numRes = await testPool.query(
+        `SELECT fn_ticket_numero(7) AS corto, fn_ticket_numero(10000) AS largo`
+      );
+      assert.equal(numRes.rows[0].corto, 'HD-0007');
+      assert.equal(numRes.rows[0].largo, 'HD-10000');
+
+      const userRes = await testPool.query(
+        `SELECT id FROM usuarios WHERE email = 'solicitante@helpdesk.test'`
+      );
+      const created = await testPool.query(
+        `INSERT INTO tickets (solicitante_id, asunto, descripcion, estado, creado_en, actualizado_en)
+         VALUES ($1, 'Prueba trigger', 'Verificación de marca temporal', 'abierto', NOW() - INTERVAL '5 minutes', NOW() - INTERVAL '5 minutes')
+         RETURNING id, actualizado_en`,
+        [userRes.rows[0].id]
+      );
+      const beforeTs = new Date(created.rows[0].actualizado_en).getTime();
+
+      const updated = await testPool.query(
+        `UPDATE tickets SET asunto = 'Prueba trigger actualizada' WHERE id = $1 RETURNING actualizado_en`,
+        [created.rows[0].id]
+      );
+      const afterTs = new Date(updated.rows[0].actualizado_en).getTime();
+      assert.ok(afterTs > beforeTs);
+    });
+
+    it('Vistas SQL operativas funcionan y el 100% de las llaves foráneas tiene índice', async () => {
+      const detalleRes = await testPool.query(`SELECT numero, total_eventos FROM vw_tickets_detalle LIMIT 5`);
+      assert.ok(detalleRes.rows.length > 0);
+      assert.match(detalleRes.rows[0].numero, /^HD-\d{4,}$/);
+
+      const resumenRes = await testPool.query(`SELECT estado, total_tickets FROM vw_resumen_cola`);
+      assert.ok(resumenRes.rows.length > 0);
+
+      const historialRes = await testPool.query(`SELECT numero_ticket, accion FROM vw_historial_tickets LIMIT 5`);
+      assert.ok(historialRes.rows.length > 0);
+
+      const unindexedFkRes = await testPool.query(`
+        SELECT conrelid::regclass AS tabla, a.attname AS columna
+        FROM pg_constraint c
+        JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY(c.conkey)
+        WHERE c.contype = 'f'
+          AND c.connamespace = current_schema()::regnamespace
+          AND NOT EXISTS (
+            SELECT 1 FROM pg_index i
+            WHERE i.indrelid = c.conrelid AND a.attnum = ANY(i.indkey)
+          )
+      `);
+      assert.equal(unindexedFkRes.rows.length, 0);
+    });
+  });
 });

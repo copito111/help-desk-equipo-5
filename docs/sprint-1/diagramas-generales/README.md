@@ -12,5 +12,5 @@ Diagramas individuales editables en formato Draw.io (`.drawio`):
 | **06 Atención** | [06-Atencion.drawio](06-Atencion.drawio) |
 | **07 Categoría e IA** | [07-Categoria-e-IA.drawio](07-Categoria-e-IA.drawio) |
 | **08 Arquitectura** | [08-Arquitectura.drawio](08-Arquitectura.drawio) |
-| **09 Entidad-relación** | [09-Entidad-relacion.drawio](09-Entidad-relacion.drawio) |
+| **09 Entidad-relación** | [09-Entidad-relacion.drawio](09-Entidad-relacion.drawio) · [Vista PNG](09-Entidad-relacion.png) |
 | **10 Clases del dominio** | [10-Clases-del-dominio.drawio](10-Clases-del-dominio.drawio) |

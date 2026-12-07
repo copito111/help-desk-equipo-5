@@ -6,13 +6,13 @@ Implementar RF-01 a RF-06 con Node.js, API REST y PostgreSQL. Entregar el esquem
 
 | Artefacto | Evidencia obtenida |
 | --- | --- |
-| PostgreSQL | Migración inicial de cuatro tablas aplicada en una instancia local dedicada de PostgreSQL 18. Se cargaron tres cuentas ficticias con un sembrado habilitado solo para desarrollo. |
+| PostgreSQL | Esquema consolidado de **5 tablas** (`usuarios`, `sesiones`, `tickets`, `eventos_ticket`, `configuracion_ia`) en migraciones idempotentes `001`, `002` y `003` + scripts autocontenidos en [`database/`](../database/README.md). Incluye restricciones `CHECK`, **12 índices** (100% de llaves foráneas cubiertas + índice parcial de cola abierta), función `fn_ticket_numero()`, trigger `trg_tickets_actualizado_en`, **3 vistas SQL**, [diccionario de datos](sprint-2/modelo-datos-postgresql.md) y [MER en PNG](sprint-2/MER-help-desk-postgresql.png). Verificado en PostgreSQL 18.6. |
 | Node.js y Express | API de sesión, permisos, tickets, historial y sugerencia implementada en Antigravity IDE. La salud respondió `200` desde el proceso de API con conexión a PostgreSQL. |
-| Integración automatizada | `npm test` ejecutó **35 pruebas**, todas aprobadas. Incluye doble asignación concurrente, permiso de registro, aislamiento de tickets, cancelación, sesión invalidada, sugerencia reservada al agente asignado y fallback con Gemini simulado. |
+| Integración automatizada | `npm test` ejecutó **48 pruebas**, todas aprobadas (0 fallos). Incluye doble asignación concurrente, permiso de registro, aislamiento de tickets, cancelación, sesión invalidada, sugerencia reservada al agente asignado, configuración cifrada de Gemini, asistente contextual y validación de constraints `CHECK`, trigger, vistas e índices en PostgreSQL. |
 | Postman | Newman 6.2.3 ejecutó la colección de **23 solicitudes y 40 aserciones**, sin fallos. Usó PostgreSQL local, datos ficticios y el proveedor de demostración. |
 | Google AI Studio | Se probaron prompts para definir los cinco casos del experimento de IA. Las pruebas de la aplicación verificaron la heurística, la abstención y la integración simulada del proveedor externo. |
 
-La clasificación con Gemini real queda pendiente de comprobar con una clave de un proyecto autorizado. [Contrato API](api.md) · [Colección Postman](../postman/help-desk.postman_collection.json)
+La clasificación con Gemini real queda pendiente de comprobar con una clave de un proyecto autorizado. [Entregables Sprint 2](sprint-2/README.md) · [Modelo PostgreSQL](sprint-2/modelo-datos-postgresql.md) · [MER PNG](sprint-2/MER-help-desk-postgresql.png) · [Contrato API](api.md) · [Colección Postman](../postman/help-desk.postman_collection.json)
 
 ## Repetir Postman localmente
 
@@ -26,6 +26,7 @@ npm exec --yes --package=newman@6 -- newman run postman/help-desk.postman_collec
 
 - **Antigravity IDE · ficha v0.2 · HU-01 a HU-06.** Se pidió implementar PostgreSQL, sesiones, operaciones de tickets y sugerencia dentro del workspace. En una segunda revisión se pidió exigir el agente asignado, validar estrictamente orígenes y bloquear el sembrado en producción. Codex revisó el código y volvió a ejecutar la suite y la colección.
 - **Google AI Studio · ficha v0.2 · HU-06.** Propuso casos ficticios para clasificar y abstenerse. Se conservaron como escenarios de prueba y se contrastaron con las verificaciones locales.
+- **Antigravity · ficha v0.4 · consolidación PostgreSQL y MER en PNG (`Sprint 2`).** Se diseñó la migración idempotente `003_database_hardening_and_views.sql` (constraints `CHECK`, 12 índices cubriendo el 100% de las FK, `fn_ticket_numero`, trigger `trg_tickets_actualizado_en`, vistas `vw_tickets_detalle`, `vw_resumen_cola` y `vw_historial_tickets`), scripts autocontenidos en `database/`, diccionario de datos (`docs/sprint-2/modelo-datos-postgresql.md`) y diagramas MER en PNG (`docs/sprint-2/MER-help-desk-postgresql.png` y `docs/sprint-1/diagramas-generales/09-Entidad-relacion.png`). Verificado contra PostgreSQL 18.6 con idempotencia x2, 0 FK sin índice, 48/48 pruebas en `npm test` y `npm run build` exitoso.
 
 ---
 
