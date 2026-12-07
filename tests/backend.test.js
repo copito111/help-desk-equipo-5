@@ -1281,4 +1281,70 @@ describe('Backend Sprint 2 - Help Desk con IA', () => {
       assert.equal(blocked.status, 429);
     });
   });
+
+  describe('Compatibilidad Serverless Vercel (CORS mismo origen y adaptador api/index.js)', () => {
+    it('En entorno VERCEL=1 permite mutaciones del mismo origen HTTPS y rechaza orígenes externos (403)', async () => {
+      const prevVercel = process.env.VERCEL;
+      const prevVercelUrl = process.env.VERCEL_URL;
+      const prevNodeEnv = process.env.NODE_ENV;
+      process.env.VERCEL = '1';
+      process.env.VERCEL_URL = 'help-desk-equipo-5.vercel.app';
+      process.env.NODE_ENV = 'production';
+      try {
+        const sameOriginRes = await fetch(`${baseUrl}/api/auth/logout`, {
+          method: 'POST',
+          headers: { Origin: 'https://help-desk-equipo-5.vercel.app' },
+        });
+        assert.equal(sameOriginRes.status, 200);
+
+        const foreignRes = await fetch(`${baseUrl}/api/auth/logout`, {
+          method: 'POST',
+          headers: { Origin: 'https://sitio-externo-no-autorizado.example' },
+        });
+        assert.equal(foreignRes.status, 403);
+      } finally {
+        if (prevVercel === undefined) delete process.env.VERCEL;
+        else process.env.VERCEL = prevVercel;
+        if (prevVercelUrl === undefined) delete process.env.VERCEL_URL;
+        else process.env.VERCEL_URL = prevVercelUrl;
+        if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = prevNodeEnv;
+      }
+    });
+
+    it('El módulo api/index.js exporta un handler válido y responde 503 claro si falta configuración de BD', async () => {
+      const { default: vercelHandler } = await import('../api/index.js');
+      assert.equal(typeof vercelHandler, 'function');
+
+      const prevUrl = process.env.DATABASE_URL;
+      const prevPgUrl = process.env.POSTGRES_URL;
+      const prevHost = process.env.PGHOST;
+      delete process.env.DATABASE_URL;
+      delete process.env.POSTGRES_URL;
+      delete process.env.PGHOST;
+
+      let statusCode = 0;
+      let payload = null;
+      const mockRes = {
+        status(code) {
+          statusCode = code;
+          return this;
+        },
+        json(body) {
+          payload = body;
+          return this;
+        },
+      };
+
+      try {
+        await vercelHandler({ method: 'GET', url: '/api/health', headers: {} }, mockRes);
+        assert.equal(statusCode, 503);
+        assert.match(payload?.mensaje || '', /DATABASE_URL/i);
+      } finally {
+        if (prevUrl !== undefined) process.env.DATABASE_URL = prevUrl;
+        if (prevPgUrl !== undefined) process.env.POSTGRES_URL = prevPgUrl;
+        if (prevHost !== undefined) process.env.PGHOST = prevHost;
+      }
+    });
+  });
 });

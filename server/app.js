@@ -16,6 +16,9 @@ const __dirname = path.dirname(__filename);
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  if (process.env.VERCEL || process.env.TRUST_PROXY === 'true') {
+    app.set('trust proxy', 1);
+  }
 
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
