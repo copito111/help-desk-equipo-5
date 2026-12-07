@@ -28,6 +28,7 @@ Documento de sincronización y contrato de integración entre el backend en Node
 
 ### Control de tasa (Rate Limiting)
 - El endpoint `POST /api/auth/login` cuenta con un limitador en memoria que bloquea temporalmente tras 5 intentos fallidos consecutivos dentro de una ventana de 5 minutos, respondiendo con código HTTP `429 Too Many Requests`.
+- El endpoint `POST /api/auth/register` limita a 10 intentos por dirección IP dentro de una ventana de 15 minutos (`429 Too Many Requests`) para prevenir creación abusiva de cuentas.
 
 ---
 
@@ -114,6 +115,41 @@ Comprueba la operatividad del servidor Express y la conexión a PostgreSQL.
 ---
 
 ### 4.2 Autenticación y Sesión
+
+#### `POST /api/auth/register`
+Registra una nueva cuenta pública con perfil **Solicitante** (ignora cualquier `rol` enviado por el cliente para prevenir escalada de privilegios), guarda la contraseña con hash `scrypt` y crea una sesión activa con cookie `hd_session` en la misma transacción PostgreSQL.
+- **Acceso:** Público (sujeto a rate limiting de registro: 10 intentos / 15 min por IP).
+- **Cuerpo de la petición:**
+  ```json
+  {
+    "nombre": "Laura Gómez Pérez",
+    "email": "laura.gomez@helpdesk.test",
+    "password": "ClaveSegura1!",
+    "confirmPassword": "ClaveSegura1!"
+  }
+  ```
+- **Validaciones:**
+  - `nombre`: obligatorio, 3–120 caracteres tras `trim`, solo letras/espacios simples/`.`/`-`/`'`, sin números ni espacios dobles.
+  - `email`: obligatorio, 6–255 caracteres, sin espacios, caracteres válidos y formato `usuario@dominio.ext` (normalizado a minúsculas).
+  - `password`: obligatoria, 8–128 caracteres, sin espacios, al menos 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial.
+  - `confirmPassword`: obligatoria e idéntica a `password`.
+- **Respuesta 201 Created:**
+  ```json
+  {
+    "usuario": {
+      "id": 4,
+      "nombre": "Laura Gómez Pérez",
+      "email": "laura.gomez@helpdesk.test",
+      "rol": "solicitante"
+    },
+    "mensaje": "Cuenta creada correctamente"
+  }
+  ```
+- **Cabecera devuelta:** `Set-Cookie: hd_session=<token>; Path=/; HttpOnly; SameSite=Lax`
+- **Errores posibles:**
+  - `400 Bad Request`: mapa detallado `campos` (`nombre`, `email`, `password`, `confirmPassword`).
+  - `409 Conflict`: correo ya registrado (`campos.email`).
+  - `429 Too Many Requests`: límite de registros por IP excedido.
 
 #### `POST /api/auth/login`
 Inicia sesión mediante correo y contraseña. Establece la cookie de sesión `hd_session`.

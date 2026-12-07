@@ -46,8 +46,8 @@ export class NotFoundError extends AppError {
 }
 
 export class ConflictError extends AppError {
-  constructor(message = 'Conflicto de estado') {
-    super(409, message);
+  constructor(message = 'Conflicto de estado', campos = null) {
+    super(409, message, campos);
     this.name = 'ConflictError';
   }
 }

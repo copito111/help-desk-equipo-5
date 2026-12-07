@@ -25,3 +25,6 @@ Capturas reales tomadas en **Microsoft Edge headless** (`2x` escala retina) sobr
 
 ## 8. Diseño responsive en móvil (`390×844`)
 ![Portada responsive en móvil 390px](08-portada-movil-390px.png)
+
+## 9. Registro de nueva cuenta Solicitante (`POST /api/auth/register`) con validaciones en vivo
+![Registro de cuenta con validaciones en vivo](09-registro-cuenta-validaciones.png)

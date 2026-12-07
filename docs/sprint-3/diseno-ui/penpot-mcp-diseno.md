@@ -66,6 +66,7 @@ Penpot MCP opera sobre un archivo abierto en el navegador del usuario mediante e
 | **06 · Agente · Cola de atención (tema claro)** (KPIs por estado, badge de abiertos y acciones por rol) | `HU-05`, `HU-29..HU-35` | ![Cola agente claro](../evidencias-interfaz/06-agente-cola-nav-superior.png) |
 | **07 · Agente · Cola de atención (tema oscuro)** (`data-theme="dark"` con contraste accesible) | `HU-05`, `HU-06`, UX | ![Cola agente oscuro](../evidencias-interfaz/07-agente-tema-oscuro.png) |
 | **08 · Versión móvil responsive (`390×844`)** (menú colapsable, 0 desbordamiento horizontal) | `RNF-03` | ![Móvil 390px](../evidencias-interfaz/08-portada-movil-390px.png) |
+| **09 · Registro de nueva cuenta Solicitante** (pestaña Crear cuenta con validaciones en vivo y prevención de escalada de rol) | `POST /api/auth/register`, `RNF-01` | ![Registro cuenta](../evidencias-interfaz/09-registro-cuenta-validaciones.png) |
 
 ---
 

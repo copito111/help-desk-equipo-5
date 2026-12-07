@@ -57,7 +57,7 @@ Aprovisionadas exclusivamente en entornos no productivos (`ALLOW_DEV_SEED=true n
 ## 4. Instrucciones breves para evaluación
 
 1. Abrir `http://127.0.0.1:3000` (o la URL desplegada). Comprobar la **portada principal** con navegación superior, banner hero e imágenes con desplazamiento.
-2. Pulsar **Iniciar sesión**. Probar las validaciones en vivo ingresando un correo sin dominio o una contraseña sin mayúscula/símbolo; luego seleccionar **Solicitante** en los botones de demostración e ingresar.
+2. Pulsar **Crear cuenta** (o **Iniciar sesión → Crear cuenta**) para registrar un perfil nuevo de Solicitante con validaciones en vivo (`nombre`, `email`, `password` robusta y `confirmPassword`) y comprobar el acceso automático, o utilizar los botones rápidos de demostración en **Iniciar sesión**.
 3. En **Nueva solicitud**, probar el envío con descripción vacía (`CA-02` conserva el asunto) y luego completar ambos campos para obtener el número `HD-XXXX` en estado `Abierto` (`CA-01`).
 4. Abrir **Mis solicitudes**, revisar el detalle/historial y cerrar sesión.
 5. Ingresar como **Agente** (`agente@helpdesk.test`), abrir el ticket desde **Cola de tickets**, pulsar **Tomar ticket**, probar **Sugerir categoría con IA**, confirmar manualmente la categoría y marcar el ticket como **Resuelto**.
