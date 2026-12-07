@@ -6,8 +6,16 @@ Documentación de entrega correspondiente al apartado **9. Aplicación desplegad
 
 ## 1. Estado real del despliegue
 
-- **Entorno verificado en operación:** Despliegue integrado local en modo producción (`Express 5` sirviendo la API `/api/*` y el cliente React compilado desde `dist/` en el mismo origen `http://127.0.0.1:3000`, conectado a **PostgreSQL 18.6**).
-- **Entorno externo HTTPS:** Configurado a nivel de variables (`NODE_ENV=production`, `DATABASE_URL`, `ALLOWED_ORIGIN`, `AI_CONFIG_SECRET`, cookies `Secure`, `HttpOnly`, `SameSite=Lax`) y listo para desplegar en Render, Railway, Fly.io o VPS institucional cuando el instructor o el equipo disponga del alojamiento autorizado (ver detalle en [docs/sprint-4.md](../../sprint-4.md#2-despliegue-externo-autorizado-https)).
+- **Entorno verificado en operación:** Despliegue integrado local (`http://127.0.0.1:3000`) y adaptador serverless listo para **Vercel** (`https://help-desk-equipo-5.vercel.app`) mediante [`vercel.json`](../../../vercel.json) y [`api/index.js`](../../../api/index.js).
+- **Despliegue en Vercel + PostgreSQL cloud (Neon / Supabase / Vercel Storage):**
+  1. En el proyecto de Vercel (**Storage → Create Database → Neon / Postgres**), crear o conectar una base PostgreSQL (esto inyecta automáticamente `DATABASE_URL` / `POSTGRES_URL`).
+  2. En **Settings → Environment Variables** verificar:
+     - `DATABASE_URL` (o `POSTGRES_URL`) con SSL habilitado automáticamente para hosts remotos.
+     - `ALLOWED_ORIGIN=https://help-desk-equipo-5.vercel.app` (el middleware también permite el mismo origen HTTPS de Vercel).
+     - `AI_PROVIDER=local` (o `gemini` con `GEMINI_API_KEY` y `AI_CONFIG_SECRET` de 64 hex).
+     - *(Opcional solo para demostración académica)* `AUTO_SEED_DEMO_ACCOUNTS=true` para aprovisionar automáticamente las 3 cuentas demo en el primer arranque en frío.
+  3. Al hacer push a `main`, Vercel compila `dist/`, despliega `/api/*` en `api/index.js` y ejecuta las migraciones `001`–`003` automáticamente en el primer arranque.
+  4. Comprobar `https://help-desk-equipo-5.vercel.app/api/health` (`200 OK`).
 
 ---
 
