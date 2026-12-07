@@ -142,9 +142,10 @@ export function App() {
   }
 
   if (!usuario) {
-    if (publicScreen === 'login') {
+    if (publicScreen === 'login' || publicScreen === 'register') {
       return (
         <LoginView
+          initialMode={publicScreen === 'register' ? 'register' : 'login'}
           onLoginSuccess={handleLoginSuccess}
           onBackToPortal={() => setPublicScreen('portal')}
           theme={theme}
@@ -157,6 +158,7 @@ export function App() {
       <LandingView
         usuario={null}
         onGoToLogin={() => setPublicScreen('login')}
+        onGoToRegister={() => setPublicScreen('register')}
         theme={theme}
         onToggleTheme={toggleTheme}
       />

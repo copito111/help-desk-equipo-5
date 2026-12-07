@@ -6,8 +6,8 @@ Evidencia estructurada conforme al entregable **7. Pruebas funcionales y de inte
 
 ## 1. Plan de pruebas y alcance
 
-- **Pruebas unitarias de validación (`tests/validation.test.js`):** 8 casos ejecutados con `node --test` cubriendo validaciones estrictas de correo, contraseña y formularios de ticket.
-- **Pruebas de API REST e integración PostgreSQL (`tests/backend.test.js`):** 48 casos ejecutados contra esquema aislado en **PostgreSQL 18.6** (autenticación, sesiones, permisos, CRUD, concurrencia `FOR UPDATE`, IA local/Gemini simulado, cifrado `AES-256-GCM`, constraints `CHECK`, trigger `trg_tickets_actualizado_en`, vistas e índices).
+- **Pruebas unitarias de validación (`tests/validation.test.js`):** 10 casos ejecutados con `node --test` cubriendo validaciones estrictas de nombre, correo, contraseña, confirmación y formularios de ticket.
+- **Pruebas de API REST e integración PostgreSQL (`tests/backend.test.js`):** 52 casos ejecutados contra esquema aislado en **PostgreSQL 18.6** (registro público con prevención de escalada de rol, duplicados `409`, rate limiting, autenticación, sesiones, permisos, CRUD, concurrencia `FOR UPDATE`, IA local/Gemini simulado, cifrado `AES-256-GCM`, constraints `CHECK`, trigger `trg_tickets_actualizado_en`, vistas e índices).
 - **Colección Postman / Newman (`postman/help-desk.postman_collection.json`):** 23 solicitudes y 40 aserciones HTTP.
 - **Verificación de interfaz responsive y E2E en navegador:** Microsoft Edge headless sobre el servidor unificado Express + React (`dist/`) conectado a PostgreSQL 18.6 en escritorio (`1440×900`) y móvil (`390×844`), tema claro y tema oscuro.
 
@@ -33,6 +33,8 @@ Evidencia estructurada conforme al entregable **7. Pruebas funcionales y de inte
 | **CP-14** | Integridad PostgreSQL, trigger, vistas e índices (`Sprint 2`) | Migración doble, inserción inválida `CHECK`, `fn_ticket_numero(10000)`, auditoría FK | Migración idempotente, código `23514` en datos inválidos, `HD-10000`, 3 vistas activas, **0 FK sin índice** | Verificado en PostgreSQL 18.6 (`tests/backend.test.js` y `database/03_queries_verificacion.sql`) | **Aprobado** |
 | **CP-15** | Clasificación con API Key real de Gemini | `AI_PROVIDER=gemini` con clave autorizada externa | Clasificación en vivo con fallback manual verificado | Cobertura completa con proveedor simulado; prueba con clave real depende de cuenta autorizada externa | **Pendiente** *(externo)* |
 | **CP-16** | Despliegue en servidor HTTPS externo | URL pública HTTPS con PostgreSQL administrado | `/api/health` responde `200`, cookie `Secure` y flujo completo en línea | Verificado localmente en `http://127.0.0.1:3000`; publicación en hosting externo depende de infraestructura autorizada | **Pendiente** *(externo)* |
+| **CP-17** | Registro público de cuenta (`POST /api/auth/register`) | `nombre` válido, `email` nuevo, `password` robusta + `confirmPassword` e intento malicioso `rol: 'agente'` | `201 Created`, ignora `rol: 'agente'` y fuerza `'solicitante'`, emite cookie `httpOnly` y permite crear tickets | Verificado en `tests/backend.test.js` y E2E en Edge (`Laura Gómez Pérez` → `Nueva solicitud`) | **Aprobado** |
+| **CP-18** | Registro · validaciones, duplicados y rate limit | Nombre con números, correo duplicado y >10 intentos | `400` con mapa de 4 campos, `409 Conflict` en correo duplicado y `429` tras 10 intentos | Verificado en `tests/backend.test.js`, `tests/validation.test.js` y captura `09-registro-cuenta-validaciones.png` | **Aprobado** |
 
 ---
 

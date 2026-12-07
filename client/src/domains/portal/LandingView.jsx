@@ -107,6 +107,7 @@ const WORKFLOW_STATES = [
 export function LandingView({
   usuario,
   onGoToLogin,
+  onGoToRegister,
   onGoToWorkspace,
   theme,
   onToggleTheme,
@@ -124,7 +125,18 @@ export function LandingView({
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('keydown', onKeyDown);
-    return () => {
+    const handleRegisterCta = () => {
+    setMobileNavOpen(false);
+    if (usuario && onGoToWorkspace) {
+      onGoToWorkspace();
+    } else if (onGoToRegister) {
+      onGoToRegister();
+    } else if (onGoToLogin) {
+      onGoToLogin();
+    }
+  };
+
+  return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('keydown', onKeyDown);
     };
@@ -205,11 +217,33 @@ export function LandingView({
         });
       }, rootRef);
 
-      return () => ctx.revert();
+      const handleRegisterCta = () => {
+    setMobileNavOpen(false);
+    if (usuario && onGoToWorkspace) {
+      onGoToWorkspace();
+    } else if (onGoToRegister) {
+      onGoToRegister();
+    } else if (onGoToLogin) {
+      onGoToLogin();
+    }
+  };
+
+  return () => ctx.revert();
     });
 
     const rafId = requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => {
+    const handleRegisterCta = () => {
+    setMobileNavOpen(false);
+    if (usuario && onGoToWorkspace) {
+      onGoToWorkspace();
+    } else if (onGoToRegister) {
+      onGoToRegister();
+    } else if (onGoToLogin) {
+      onGoToLogin();
+    }
+  };
+
+  return () => {
       cancelAnimationFrame(rafId);
       mm.revert();
     };
@@ -219,6 +253,17 @@ export function LandingView({
     setMobileNavOpen(false);
     if (usuario && onGoToWorkspace) {
       onGoToWorkspace();
+    } else if (onGoToLogin) {
+      onGoToLogin();
+    }
+  };
+
+  const handleRegisterCta = () => {
+    setMobileNavOpen(false);
+    if (usuario && onGoToWorkspace) {
+      onGoToWorkspace();
+    } else if (onGoToRegister) {
+      onGoToRegister();
     } else if (onGoToLogin) {
       onGoToLogin();
     }
@@ -258,6 +303,15 @@ export function LandingView({
                 {isDark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
               </button>
             )}
+            {!usuario && (
+              <button
+                type="button"
+                className="portal-nav-register-btn portal-cta-nav"
+                onClick={handleRegisterCta}
+              >
+                Crear cuenta
+              </button>
+            )}
             <button
               type="button"
               className="btn-primary btn-with-icon portal-cta-nav"
@@ -291,6 +345,16 @@ export function LandingView({
                 {item.label}
               </a>
             ))}
+            {!usuario && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={handleRegisterCta}
+                style={{ width: '100%', justifyContent: 'center' }}
+              >
+                Crear cuenta
+              </button>
+            )}
             <button
               type="button"
               className="btn-primary btn-with-icon"
@@ -341,6 +405,15 @@ export function LandingView({
                   <span>{usuario ? 'Entrar al espacio de trabajo' : 'Ingresar a la mesa de ayuda'}</span>
                   <ArrowRight size={17} aria-hidden="true" />
                 </button>
+                {!usuario && (
+                  <button
+                    type="button"
+                    className="portal-hero-secondary"
+                    onClick={handleRegisterCta}
+                  >
+                    Crear cuenta gratis
+                  </button>
+                )}
                 <a href="#modulos" className="portal-hero-secondary">
                   Explorar módulos
                 </a>
@@ -430,7 +503,18 @@ export function LandingView({
             <div className="portal-states-grid" data-scroll-section>
               {WORKFLOW_STATES.map((st, idx) => {
                 const Icon = st.icon;
-                return (
+                const handleRegisterCta = () => {
+    setMobileNavOpen(false);
+    if (usuario && onGoToWorkspace) {
+      onGoToWorkspace();
+    } else if (onGoToRegister) {
+      onGoToRegister();
+    } else if (onGoToLogin) {
+      onGoToLogin();
+    }
+  };
+
+  return (
                   <div key={st.name} className={`portal-state-card tone-${st.tone}`}>
                     <div className="portal-state-top">
                       <span className="portal-state-icon" aria-hidden="true">

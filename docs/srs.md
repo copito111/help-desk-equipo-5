@@ -1,10 +1,10 @@
 # SRS · Help Desk con IA · Equipo 5
 
-Versión v1.1 · Línea base consolidada de los Sprints 1 a 4 (7 de diciembre de 2026) · Incluye diagramas generales, las 42 imágenes de Historias de Usuario (`HU-01` a `HU-42`) y las 42 imágenes de Casos de Uso (`CU-01` a `CU-42`).
+Versión v1.2 · Línea base consolidada de los Sprints 1 a 4 (7 de diciembre de 2026) · Incluye registro público de cuentas Solicitante (`POST /api/auth/register`), diagramas generales, las 42 imágenes de Historias de Usuario (`HU-01` a `HU-42`) y las 42 imágenes de Casos de Uso (`CU-01` a `CU-42`).
 
 ## Problema y alcance
 
-El equipo parte de la hipótesis de que las solicitudes llegan por varios canales y cuesta identificar las pendientes, quién las atiende y cómo se resolvieron. El MVP centraliza el registro, el seguimiento y los cambios de estado. Durante la formación se utilizarán cuentas y tickets ficticios. Adjuntos, notificaciones, autoservicio de cuentas y gestión multiequipo quedan fuera del MVP.
+El equipo parte de la hipótesis de que las solicitudes llegan por varios canales y cuesta identificar las pendientes, quién las atiende y cómo se resolvieron. El MVP centraliza el registro de usuarios Solicitante, la creación de tickets, el seguimiento y los cambios de estado. Durante la formación se utilizarán cuentas y tickets ficticios. Adjuntos, notificaciones, creación pública de agentes, reglas SLA y gestión multiequipo quedan fuera del MVP.
 
 | Rol | Permisos |
 | --- | --- |
@@ -455,6 +455,6 @@ Cada requisito detallado se respalda con su **imagen de Historia de Usuario** (`
 ## Estado actualizado de implementación y verificación (v1.1 · Sprints 1–4)
 
 - **Base de datos PostgreSQL 18 ([docs/sprint-2/](sprint-2/README.md), [database/](../database/README.md)):** 5 tablas (`usuarios`, `sesiones`, `tickets`, `eventos_ticket`, `configuracion_ia`), migraciones idempotentes `001`–`003`, 12 índices (0 llaves foráneas sin índice), trigger `trg_tickets_actualizado_en`, función `fn_ticket_numero()` y 3 vistas operativas.
-- **Frontend React 19 + Vite + GSAP ([docs/sprint-3/](sprint-3/README.md)):** portada principal con banner hero, imágenes editoriales con desplazamiento parallax, barra de navegación superior por módulos, login con validaciones estrictas en tiempo real (`auth.validation.js`), tema claro/oscuro, diseño responsive (`390×844`) y configuración de **Penpot MCP** (`@penpot/mcp@2.15.4`).
-- **Pruebas y calidad ([docs/sprint-4/](sprint-4/README.md)):** **56/56 pruebas automatizadas aprobadas** (`48` API/PostgreSQL + `8` validaciones), colección Postman/Newman (23 solicitudes / 40 aserciones) y 11 capturas reales sin errores de consola ni desbordamiento.
+- **Frontend React 19 + Vite + GSAP ([docs/sprint-3/](sprint-3/README.md)):** portada principal con banner hero, imágenes editoriales con desplazamiento parallax, barra de navegación superior por módulos, acceso con pestañas **Iniciar sesión / Crear cuenta** (`POST /api/auth/register`) y validaciones estrictas en tiempo real (`auth.validation.js`), tema claro/oscuro, diseño responsive (`390×844`) y configuración de **Penpot MCP** (`@penpot/mcp@2.15.4`).
+- **Pruebas y calidad ([docs/sprint-4/](sprint-4/README.md)):** **62/62 pruebas automatizadas aprobadas** (`52` API/PostgreSQL + `10` validaciones), colección Postman/Newman (23 solicitudes / 40 aserciones) y 12 capturas reales sin errores de consola ni desbordamiento.
 - **Uso de Inteligencia Artificial:** documentado íntegramente en [DOCUMENTACION_IA.md](../DOCUMENTACION_IA.md).
