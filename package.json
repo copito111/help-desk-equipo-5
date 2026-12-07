@@ -1,7 +1,7 @@
 {
   "name": "help-desk-equipo-5",
-  "version": "0.4.0",
-  "description": "Help Desk con IA - Equipo 5 (Sprints 1–4: React + Express + PostgreSQL)",
+  "version": "1.0.0",
+  "description": "Help Desk con IA - Equipo 5 (Entrega final Sprints 1–4: React + Express + PostgreSQL)",
   "type": "module",
   "main": "server/server.js",
   "scripts": {

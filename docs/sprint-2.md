@@ -6,13 +6,13 @@ Implementar RF-01 a RF-06 con Node.js, API REST y PostgreSQL. Entregar el esquem
 
 | Artefacto | Evidencia obtenida |
 | --- | --- |
-| PostgreSQL | Esquema consolidado de **5 tablas** (`usuarios`, `sesiones`, `tickets`, `eventos_ticket`, `configuracion_ia`) en migraciones idempotentes `001`, `002` y `003` + scripts autocontenidos en [`database/`](../database/README.md). Incluye restricciones `CHECK`, **12 índices** (100% de llaves foráneas cubiertas + índice parcial de cola abierta), función `fn_ticket_numero()`, trigger `trg_tickets_actualizado_en`, **3 vistas SQL**, [diccionario de datos](sprint-2/modelo-datos-postgresql.md) y [MER en PNG](sprint-2/MER-help-desk-postgresql.png). Verificado en PostgreSQL 18.6. |
+| PostgreSQL | Esquema consolidado de **5 tablas** (`usuarios`, `sesiones`, `tickets`, `eventos_ticket`, `configuracion_ia`) en migraciones idempotentes `001`, `002` y `003` + scripts autocontenidos en [`database/`](../database/README.md). Incluye restricciones `CHECK`, **12 índices** (100% de llaves foráneas cubiertas + índice parcial de cola abierta), función `fn_ticket_numero()`, trigger `trg_tickets_actualizado_en`, **3 vistas SQL**, [diccionario de datos](sprint-2/base-de-datos/modelo-datos-postgresql.md) y [MER en PNG](sprint-2/base-de-datos/MER-help-desk-postgresql.png). Verificado en PostgreSQL 18.6. |
 | Node.js y Express | API de sesión, permisos, tickets, historial y sugerencia implementada en Antigravity IDE. La salud respondió `200` desde el proceso de API con conexión a PostgreSQL. |
 | Integración automatizada | `npm test` ejecutó **48 pruebas**, todas aprobadas (0 fallos). Incluye doble asignación concurrente, permiso de registro, aislamiento de tickets, cancelación, sesión invalidada, sugerencia reservada al agente asignado, configuración cifrada de Gemini, asistente contextual y validación de constraints `CHECK`, trigger, vistas e índices en PostgreSQL. |
 | Postman | Newman 6.2.3 ejecutó la colección de **23 solicitudes y 40 aserciones**, sin fallos. Usó PostgreSQL local, datos ficticios y el proveedor de demostración. |
 | Google AI Studio | Se probaron prompts para definir los cinco casos del experimento de IA. Las pruebas de la aplicación verificaron la heurística, la abstención y la integración simulada del proveedor externo. |
 
-La clasificación con Gemini real queda pendiente de comprobar con una clave de un proyecto autorizado. [Entregables Sprint 2](sprint-2/README.md) · [Modelo PostgreSQL](sprint-2/modelo-datos-postgresql.md) · [MER PNG](sprint-2/MER-help-desk-postgresql.png) · [Contrato API](api.md) · [Colección Postman](../postman/help-desk.postman_collection.json)
+La clasificación con Gemini real queda pendiente de comprobar con una clave de un proyecto autorizado. [Entregables Sprint 2](sprint-2/README.md) · [Modelo PostgreSQL](sprint-2/base-de-datos/modelo-datos-postgresql.md) · [MER PNG](sprint-2/base-de-datos/MER-help-desk-postgresql.png) · [Contrato API](api.md) · [Colección Postman](../postman/help-desk.postman_collection.json)
 
 ## Repetir Postman localmente
 

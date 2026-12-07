@@ -1,13 +1,14 @@
-# Entregables del Sprint 2 · Base de datos y Backend
+# Sprint 2 · Base de datos PostgreSQL y Backend REST
 
-Documentación técnica y artefactos verificables del **Sprint 2** (línea base v0.4), alineados con los requisitos `RF-01` a `RF-48` y `RNF-01` a `RNF-12`.
+Carpeta organizada con los entregables de modelado físico en PostgreSQL, migraciones, contrato de API REST y pruebas de integración del **Sprint 2** (línea base `v0.4`).
 
-| Entregable | Archivo / Ubicación | Descripción |
-| --- | --- | --- |
-| **Resumen del Sprint 2** | [docs/sprint-2.md](../sprint-2.md) | Evidencias de entrega, pruebas automatizadas, Postman/Newman y experimento de IA (`HU-06`). |
-| **Modelo de datos PostgreSQL** | [modelo-datos-postgresql.md](modelo-datos-postgresql.md) | Diccionario completo de las 5 tablas, llaves, reglas `CHECK`, 12 índices, trigger, vistas y trazabilidad. |
-| **Diagrama MER en PNG** | [MER-help-desk-postgresql.png](MER-help-desk-postgresql.png) | Modelo Entidad-Relación físico en PostgreSQL en formato PNG de alta resolución. |
-| **Scripts SQL PostgreSQL** | [database/README.md](../../database/README.md) | Esquema consolidado (`01_schema_completo.sql`), datos demo (`02_seed_demo.sql`) y consultas de verificación (`03_queries_verificacion.sql`). |
-| **Migraciones incrementales** | [server/shared/db/migrations/](../../server/shared/db/migrations/) | Migraciones ejecutadas por `npm run db:migrate` (`001`, `002` y `003`). |
-| **Contrato API REST** | [docs/api.md](../api.md) | Endpoints, códigos HTTP, autenticación por cookie `httpOnly` y ejemplos JSON. |
-| **Colección Postman** | [help-desk.postman_collection.json](../../postman/help-desk.postman_collection.json) | 23 solicitudes y 40 aserciones verificables con Postman o Newman. |
+## Estructura del Sprint 2
+
+| Subcarpeta / Archivo | Contenido |
+| --- | --- |
+| [Resumen ejecutivo del Sprint 2](../sprint-2.md) | Evidencia de entrega, resultados de pruebas, Newman y experimento de clasificación con IA (`HU-06`). |
+| [base-de-datos/modelo-datos-postgresql.md](base-de-datos/modelo-datos-postgresql.md) | Diccionario de datos completo (5 tablas, constraints `CHECK`, 12 índices, trigger, 3 vistas y trazabilidad). |
+| [base-de-datos/MER-help-desk-postgresql.png](base-de-datos/MER-help-desk-postgresql.png) | Diagrama Modelo Entidad-Relación (MER) físico en PostgreSQL en alta resolución PNG. |
+| [api-y-pruebas/](api-y-pruebas/README.md) | Resumen del contrato REST, endpoints CRUD, seguridad HTTP y verificación en Postman/Newman. |
+| [Scripts SQL consolidados (`database/`)](../../database/README.md) | `01_schema_completo.sql`, `02_seed_demo.sql` y `03_queries_verificacion.sql` para `psql` y pgAdmin 4. |
+| [Migraciones incrementales](../../server/shared/db/migrations/) | `001_initial_schema.sql`, `002_ai_config.sql` y `003_database_hardening_and_views.sql`. |
