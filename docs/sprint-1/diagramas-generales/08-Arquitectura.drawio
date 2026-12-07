@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="Electron" type="device" compressed="false">
+  <diagram id="architecture" name="08 Arquitectura">
+    <mxGraphModel dx="1260" dy="890" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="api-ai" value="Solicitud explícita del agente" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;endArrow=block;endFill=1;" edge="1" source="api" target="ai" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="api-pg" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;endArrow=block;endFill=1;" edge="1" source="api" target="pg" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="web-api" value="HTTP y cookie" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;endArrow=block;endFill=1;" edge="1" source="react" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="user-web" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;endArrow=block;endFill=1;" edge="1" source="user" target="react" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Arquitectura del MVP" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#17355C;fontSize=30;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="45" y="28" width="1080" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="Interfaz web, API de mismo origen, base relacional y sugerencia optativa de categoría" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#17355C;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="45" y="77" width="1080" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="user" value="&lt;b&gt;Usuarios&lt;/b&gt;&lt;br&gt;Solicitante y agente" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry x="55" y="209" width="205" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="react" value="&lt;b&gt;Interfaz React&lt;/b&gt;&lt;br&gt;Vite compila recursos estáticos" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry x="319" y="209" width="218" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="&lt;b&gt;API REST&lt;/b&gt;&lt;br&gt;Node.js y Express" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry x="612" y="209" width="208" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="pg" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;Datos y transacciones" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry x="892" y="209" width="205" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="ai" value="&lt;b&gt;Sugerencia de categoría&lt;/b&gt;&lt;br&gt;Modo local o Gemini" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry x="593" y="434" width="246" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="note" value="El agente confirma la categoría. La API autoriza sesión, rol, propiedad o asignación antes de cada operación." style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#17355C;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry x="115" y="620" width="950" height="48" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

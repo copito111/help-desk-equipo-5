@@ -1,29 +1,58 @@
 # Help Desk con IA · Equipo 5
 
-Proyecto de formación de Camilo Andrés Tamayo Durán. El MVP se planifica en cuatro sprints semanales con Node.js, React y PostgreSQL.
+Proyecto de formación de **Camilo Andrés Tamayo Durán**. Sistema integral de Mesa de Ayuda con Inteligencia Artificial planificado y ejecutado en **cuatro sprints semanales** con **Node.js, Express 5, React 19 y PostgreSQL 18**.
 
-| Sprint | Trabajo | Entregable de cierre |
-| --- | --- | --- |
-| 1 | Problema, usuarios, requisitos, backlog, arquitectura, modelo de datos, diagramas y prototipo | SRS, Product Backlog, modelo entidad-relación, diagramas de casos de uso y de clases, y prototipo revisados |
-| 2 | Base de datos, API REST, autenticación, permisos y CRUD | Backend y base de datos con endpoints documentados y comprobados en Postman |
-| 3 | Interfaz responsive en React, validaciones e integración | Aplicación integrada con pruebas de los flujos principales |
-| 4 | Pruebas funcionales, de integración y de usabilidad, correcciones y despliegue | MVP desplegado, documentación, historial de GitHub, bitácora de IA y sustentación |
+| Sprint | Trabajo | Carpeta de entregables | Resumen |
+| --- | --- | --- | --- |
+| **Sprint 1** | Problema, usuarios, requisitos (`RF-01..RF-48`, `RNF-01..RNF-12`), backlog (42 HU/CU), arquitectura, MER, diagramas y prototipo | [docs/sprint-1/](docs/sprint-1/README.md) | [docs/sprint-1.md](docs/sprint-1.md) |
+| **Sprint 2** | Base de datos PostgreSQL (5 tablas, 12 índices, trigger, 3 vistas), MER PNG, API REST, autenticación `httpOnly`, permisos y CRUD | [docs/sprint-2/](docs/sprint-2/README.md) | [docs/sprint-2.md](docs/sprint-2.md) |
+| **Sprint 3** | Portada principal con banner y parallax GSAP, navegación superior por módulos, login con validaciones estrictas, tema claro/oscuro, Penpot MCP e integración React | [docs/sprint-3/](docs/sprint-3/README.md) | [docs/sprint-3.md](docs/sprint-3.md) |
+| **Sprint 4** | Matriz de pruebas funcionales/integración (56 pruebas automatizadas), evidencias E2E en escritorio/móvil, despliegue y sustentación | [docs/sprint-4/](docs/sprint-4/README.md) | [docs/sprint-4.md](docs/sprint-4.md) |
 
-## Trabajo actual
+---
 
-- [Inicio del Sprint 1](docs/sprint-1.md) contiene el borrador del problema, la primera historia y sus criterios de aceptación.
-- [Ficha de contexto](docs/contexto.md) contiene el bloque que se comparte entre Antigravity, ChatGPT, AI Studio y Stitch. El número de versión cambia cuando se actualizan las decisiones del equipo.
-- [AGENTS.md](AGENTS.md) contiene las instrucciones persistentes del proyecto para el agente del IDE.
+## Documentación principal y trazabilidad de entregas
 
-## Flujo de ramas
+- **[Documentación del uso de Inteligencia Artificial (DOCUMENTACION_IA.md)](DOCUMENTACION_IA.md):** Bitácora completa con fechas, herramientas, prompts sanitizados, resultados aceptados/modificados/descartados, errores corregidos, reflexión y matriz de cumplimiento de entregables.
+- **Especificaciones técnicas:** [SRS](docs/srs.md) · [Product Backlog (42 HU/CU)](docs/backlog.md) · [Arquitectura y modelos](docs/arquitectura.md) · [API REST y contratos](docs/api.md) · [Ficha de contexto v0.4](docs/contexto.md).
+- **Base de datos PostgreSQL:** [Scripts consolidados (`database/`)](database/README.md) · [Diccionario de datos PostgreSQL](docs/sprint-2/base-de-datos/modelo-datos-postgresql.md) · [Diagrama MER físico en PNG](docs/sprint-2/base-de-datos/MER-help-desk-postgresql.png).
+- **Diseño UI y Penpot MCP:** [Sistema de diseño y validaciones](docs/sprint-3/diseno-ui/sistema-diseno-y-validaciones.md) · [Guía Penpot MCP](docs/sprint-3/diseno-ui/penpot-mcp-diseno.md) · [Galería de pantallas reales](docs/sprint-3/evidencias-interfaz/README.md).
+- **Pruebas y despliegue:** [Matriz de pruebas y errores corregidos](docs/sprint-4/pruebas/matriz-pruebas-y-resultados.md) · [Guía de despliegue y credenciales demo](docs/sprint-4/despliegue/guia-despliegue-y-evidencias.md) · [Colección Postman](postman/help-desk.postman_collection.json).
+- **Instrucciones del agente del IDE:** [AGENTS.md](AGENTS.md).
+
+---
+
+## Ejecutar la aplicación integrada
+
+Prepara una base vacía en PostgreSQL (`helpdesk_db`) y copia `.env.example` a `.env` configurando `DATABASE_URL` (puerto estándar `5432`). En desarrollo, el sembrado de cuentas ficticias requiere `ALLOW_DEV_SEED=true`.
+
+```sh
+npm ci
+npm run db:migrate
+ALLOW_DEV_SEED=true npm run db:seed
+npm run build
+npm start
+```
+
+Abre `http://127.0.0.1:3000` en tu navegador. Para ejecutar todas las pruebas automatizadas (56 pruebas contra PostgreSQL y validaciones):
+
+```sh
+npm test
+```
+
+Consulta la [guía de despliegue y evaluación](docs/sprint-4/despliegue/guia-despliegue-y-evidencias.md) y el [guion de sustentación](docs/sprint-4.md#guion-de-sustentación-y-cambio-en-vivo).
+
+---
+
+## Flujo de ramas y versiones
 
 | Rama | Uso |
 | --- | --- |
 | `develop` | Integrar el trabajo diario del equipo y las correcciones que se detecten en pruebas. |
-| `QA` | Recibir por pull request los cambios de `develop` que estén listos para probar. Validar los criterios del sprint y guardar la evidencia. Si aparece un fallo, corregirlo en `develop` y volver a pasar el cambio a `QA`. |
-| `main` | Conservar la base del proyecto y recibir la entrega final mediante un pull request desde `QA`. |
+| `QA` | Recibir por pull request los cambios de `develop` listos para probar, validar criterios y guardar evidencias. |
+| `main` | Conservar la entrega verificada mediante el PR final desde `QA` y servir como portada principal del repositorio. |
 
-El recorrido de cada entrega es `develop → QA`. Al terminar las cuatro semanas, comprobar los criterios de cierre de los cuatro sprints y hacer el último pase de `develop` a `QA`. Con el MVP verificado, abrir el PR final `QA → main`, revisar la evidencia de pruebas y fusionar la entrega. Conservar las tres ramas después del merge.
+**Trazabilidad de releases:** `v0.3.0` (línea base QA PR #11) → `v0.4.0` (consolidación PostgreSQL y MER en PNG) → `v1.0.0` (rediseño frontend con portada/parallax/login validado, carpetas de Sprints 1–4, Penpot MCP, `DOCUMENTACION_IA.md` y promoción `QA → main`).
 
 ## Primer mensaje para el agente de Antigravity
 

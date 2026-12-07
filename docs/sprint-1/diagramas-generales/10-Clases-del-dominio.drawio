@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="Electron" type="device" compressed="false">
+  <diagram id="classes" name="10 Clases del dominio">
+    <mxGraphModel dx="1260" dy="890" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ct" value="sugiere" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;dashed=1;endArrow=open;" edge="1" source="classifier" target="ticket" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="te" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;endArrow=diamondThin;endFill=1;" edge="1" source="ticket" target="event" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ut" value="crea y atiende" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;exitX=1;exitY=0.87;entryX=0;entryY=0.30;" edge="1" source="user" target="ticket" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="us" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#8BA2BE;strokeWidth=1.4;fontFamily=Arial;fontColor=#17355C;fontSize=13;" edge="1" source="user" target="session" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Diagrama de clases del dominio" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#17355C;fontSize=30;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="45" y="28" width="1080" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="Responsabilidades del modelo, representadas con entidades y funciones en la implementación." style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#17355C;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="45" y="77" width="1080" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="user" value="&lt;div style=&quot;text-align:left;line-height:1.45&quot;&gt;&lt;b&gt;Usuario&lt;/b&gt;&lt;br&gt;id, nombre, correo&lt;br&gt;rol&lt;br&gt;verificar acceso&lt;/div&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;align=left;verticalAlign=top;spacing=11;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="53" y="188" width="225" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="session" value="&lt;div style=&quot;text-align:left;line-height:1.45&quot;&gt;&lt;b&gt;Sesión&lt;/b&gt;&lt;br&gt;tokenHash, expiraEn&lt;br&gt;validar e invalidar&lt;/div&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;align=left;verticalAlign=top;spacing=11;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="356" y="158" width="225" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="ticket" value="&lt;div style=&quot;text-align:left;line-height:1.45&quot;&gt;&lt;b&gt;Ticket&lt;/b&gt;&lt;br&gt;id, número, asunto&lt;br&gt;descripción, estado, categoría&lt;br&gt;registrar, editar y cancelar&lt;br&gt;asignar y resolver&lt;/div&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;align=left;verticalAlign=top;spacing=11;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="632" y="254" width="240" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="event" value="&lt;div style=&quot;text-align:left;line-height:1.45&quot;&gt;&lt;b&gt;EventoTicket&lt;/b&gt;&lt;br&gt;acción, detalle y fecha&lt;br&gt;conservar actor&lt;/div&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;align=left;verticalAlign=top;spacing=11;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="883" y="502" width="235" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="classifier" value="&lt;div style=&quot;text-align:left;line-height:1.45&quot;&gt;&lt;b&gt;ServicioCategoría&lt;/b&gt;&lt;br&gt;sugerir(asunto, descripción)&lt;br&gt;resultado o abstención&lt;/div&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeColor=#AABDD4;fillColor=#EFF5FC;strokeWidth=1.5;fontFamily=Arial;fontColor=#17355C;align=left;verticalAlign=top;spacing=11;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="336" y="501" width="266" height="76" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
